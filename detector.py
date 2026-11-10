@@ -1,10 +1,14 @@
+import os
 import sys
+
 import pdfplumber
+from docx import Document
 
 WHITE_THRESHOLD = 0.95   # colors at or above this count as "white"
 MIN_FONT_SIZE = 3        # text smaller than this is unreadable
 
 
+# ---------- PDF ----------
 def is_white(color):
     """Check if a PDF color value is white (or nearly white)."""
     if color is None:
@@ -34,8 +38,7 @@ def get_reason(char, page):
     return None
 
 
-def find_hidden_text(pdf_path):
-    """Scan a PDF and return a list of hidden-text findings."""
+def find_hidden_text_pdf(pdf_path):
     findings = []
     with pdfplumber.open(pdf_path) as pdf:
         for page_num, page in enumerate(pdf.pages, start=1):
@@ -58,6 +61,49 @@ def find_hidden_text(pdf_path):
     return findings
 
 
+# ---------- DOCX ----------
+def get_run_reason(run):
+    """Return why a Word text run is hidden, or None if it looks normal."""
+    font = run.font
+    if font.hidden:
+        return "hidden text property"
+    rgb = font.color.rgb
+    if rgb is not None and all(c >= WHITE_THRESHOLD * 255 for c in rgb):
+        return "white text"
+    if font.size is not None and font.size.pt < MIN_FONT_SIZE:
+        return "tiny font"
+    return None
+
+
+def find_hidden_text_docx(docx_path):
+    doc = Document(docx_path)
+    paragraphs = list(doc.paragraphs)
+    for table in doc.tables:
+        for row in table.rows:
+            for cell in row.cells:
+                paragraphs.extend(cell.paragraphs)
+
+    findings = []
+    for para in paragraphs:
+        for run in para.runs:
+            reason = get_run_reason(run)
+            if reason and run.text.strip():
+                findings.append({"page": None,
+                                 "reason": reason,
+                                 "text": run.text.strip()})
+    return findings
+
+
+# ---------- Entry point used by the screener ----------
+def find_hidden_text(path):
+    ext = os.path.splitext(path)[1].lower()
+    if ext == ".pdf":
+        return find_hidden_text_pdf(path)
+    if ext == ".docx":
+        return find_hidden_text_docx(path)
+    return []
+
+
 if __name__ == "__main__":
     results = find_hidden_text(sys.argv[1])
     if not results:
@@ -65,4 +111,5 @@ if __name__ == "__main__":
     else:
         print(f"WARNING: {len(results)} suspicious snippet(s) found")
         for r in results:
-            print(f"  Page {r['page']} | {r['reason']} | {r['text'][:80]}")
+            where = f"Page {r['page']}" if r["page"] else "Word file"
+            print(f"  {where} | {r['reason']} | {r['text'][:80]}")
