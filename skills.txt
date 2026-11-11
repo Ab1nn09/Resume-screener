@@ -1,0 +1,60 @@
+python
+java
+javascript
+typescript
+html
+css
+react
+angular
+vue
+node.js
+django
+flask
+spring
+sql
+mysql
+postgresql
+mongodb
+redis
+aws
+azure
+gcp
+docker
+kubernetes
+terraform
+jenkins
+git
+github
+linux
+bash
+ci/cd
+rest
+api
+microservices
+agile
+scrum
+jira
+machine learning
+deep learning
+tensorflow
+pytorch
+pandas
+numpy
+data analysis
+data science
+tableau
+power bi
+excel
+networking
+cybersecurity
+penetration testing
+siem
+splunk
+wireshark
+selenium
+testing
+php
+ruby
+swift
+kotlin
+android
