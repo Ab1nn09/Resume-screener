@@ -12,6 +12,12 @@ from keyword_check import load_keywords, analyze
 
 logging.getLogger("pdfminer").setLevel(logging.ERROR)  # hide FontBBox warnings
 
+def skill_coverage(text, keywords):
+    low = text.lower()
+    matched = [k for k in keywords
+               if re.search(r"(?<![a-z0-9])" + re.escape(k) + r"(?![a-z0-9])", low)]
+    missing = [k for k in keywords if k not in matched]
+    return matched, missing
 
 def rank_resumes(job_text, resume_texts):
     """Return a similarity score (0 to 1) between the job and each resume."""
@@ -65,13 +71,19 @@ def screen_files(job_text, keywords, files):
         if not keywords:
             keywords = auto_keywords(job_text, texts)
             auto = True
-        scores = rank_resumes(job_text, texts)
-        for (name, path, _), score in zip(readable, scores):
+        sims = rank_resumes(job_text, texts)
+        max_sim = max(sims) or 1          # similarity is relative to the batch
+        for (name, path, text), sim in zip(readable, sims):
             hidden = find_hidden_text(path)
             kw_flags, density = analyze(path, keywords)
             flags = [f'hidden text ({h["reason"]}): "{h["text"][:70]}"'
                      for h in hidden] + kw_flags
+            matched, missing = skill_coverage(text, keywords)
+            coverage = len(matched) / len(keywords) if keywords else 0
+            score = 0.7 * coverage + 0.3 * (sim / max_sim)
             results.append({"file": name, "score": float(score),
+                            "coverage": coverage, "similarity": float(sim),
+                            "matched": matched, "missing": missing,
                             "density": density, "flags": flags})
         results.sort(key=lambda r: r["score"], reverse=True)
 

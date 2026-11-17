@@ -53,6 +53,7 @@
   .review { background:var(--warn-bg); color:var(--warn); }
   ul.flags { margin:0; padding-left:18px; font-size:.9rem; }
   .muted { color:var(--muted); }
+  .small { font-size:.85rem; }
   .skipped li { margin-bottom:6px; }
   code { background:var(--bg); padding:1px 6px; border-radius:4px; }
 </style>
@@ -101,7 +102,10 @@
       <tr>
         <td>{{ loop.index }}</td>
         <td>{{ r.file }}</td>
-        <td>{{ "%.0f"|format(r.score * 100) }}%</td>
+        <td>
+          {{ "%.0f"|format(r.score * 100) }}%<br>
+          <span class="muted small">{{ r.matched|length }}/{{ report.keywords|length }} skills</span>
+        </td>
         <td>
           {% if r.flags %}<span class="badge review">REVIEW</span>
           {% else %}<span class="badge ok">OK</span>{% endif %}
@@ -110,14 +114,17 @@
           {% if r.flags %}
             <ul class="flags">{% for f in r.flags %}<li>{{ f }}</li>{% endfor %}</ul>
           {% else %}<span class="muted">No issues found</span>{% endif %}
+          {% if r.missing %}
+            <div class="muted small" style="margin-top:6px">Missing: {{ r.missing|join(", ") }}</div>
+          {% endif %}
         </td>
       </tr>
       {% endfor %}
     </table>
     </div>
-    <p class="note">REVIEW means a human should look at this resume.
-       Nothing is rejected automatically. Match scores are relative to
-       the batch that was uploaded.</p>
+    <p class="note">Match combines skill coverage (70%) and text similarity (30%).
+       REVIEW means a human should look at this resume. Nothing is rejected
+       automatically. Scores are relative to the batch that was uploaded.</p>
     {% endif %}
 
     {% if report.unreadable %}
