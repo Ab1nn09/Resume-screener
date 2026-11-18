@@ -9,6 +9,7 @@ from sklearn.metrics.pairwise import cosine_similarity
 from extractor import extract_text, ResumeReadError, SUPPORTED
 from detector import find_hidden_text
 from keyword_check import load_keywords, analyze
+from profile_parser import parse_profile
 
 logging.getLogger("pdfminer").setLevel(logging.ERROR)  # hide FontBBox warnings
 
@@ -82,6 +83,7 @@ def screen_files(job_text, keywords, files):
             coverage = len(matched) / len(keywords) if keywords else 0
             score = 0.7 * coverage + 0.3 * (sim / max_sim)
             results.append({"file": name, "score": float(score),
+                            "profile": parse_profile(text),
                             "coverage": coverage, "similarity": float(sim),
                             "matched": matched, "missing": missing,
                             "density": density, "flags": flags})
