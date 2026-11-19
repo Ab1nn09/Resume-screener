@@ -9,12 +9,14 @@
     --bg:#f5f6f8; --card:#ffffff; --text:#1d2330; --muted:#5d667a;
     --border:#dfe3ea; --accent:#2f5bea; --ok:#1a7f4b; --ok-bg:#e3f5ea;
     --warn:#b4540a; --warn-bg:#fdeede; --err:#b42318; --err-bg:#fde8e6;
+    --dup:#5b3fd1; --dup-bg:#ece8fb;
   }
   @media (prefers-color-scheme: dark) {
     :root {
       --bg:#14171f; --card:#1d222d; --text:#e8ebf2; --muted:#9aa3b5;
       --border:#2e3545; --accent:#6f8dff; --ok:#5fd394; --ok-bg:#173826;
       --warn:#f2a65a; --warn-bg:#3a2815; --err:#ff8a80; --err-bg:#3d1c1a;
+      --dup:#b4a3ff; --dup-bg:#2a2447;
     }
   }
   * { box-sizing: border-box; }
@@ -51,10 +53,18 @@
            font-size:.8rem; font-weight:700; }
   .ok { background:var(--ok-bg); color:var(--ok); }
   .review { background:var(--warn-bg); color:var(--warn); }
+  .dup { background:var(--dup-bg); color:var(--dup); }
   ul.flags { margin:0; padding-left:18px; font-size:.9rem; }
   .muted { color:var(--muted); }
   .small { font-size:.85rem; }
   .skipped li { margin-bottom:6px; }
+  .summary { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
+  .chip { padding:4px 12px; border-radius:999px; font-size:.85rem;
+          font-weight:600; border:1px solid var(--border); }
+  .item { padding:12px 0; border-bottom:1px solid var(--border); }
+  .item:last-child { border-bottom:0; }
+  .item-head { display:flex; flex-wrap:wrap; gap:10px; align-items:center;
+               font-weight:600; margin-bottom:4px; }
   code { background:var(--bg); padding:1px 6px; border-radius:4px; }
 </style>
 </head>
@@ -78,53 +88,78 @@
     <div class="hint">Leave empty and the tool picks keywords from the job description.</div>
 
     <label for="resumes">Resumes
-      <span class="hint">(PDF or DOCX, up to 20 files)</span></label>
+      <span class="hint">(PDF or DOCX, up to 50 files)</span></label>
     <input type="file" id="resumes" name="resumes" multiple
            accept=".pdf,.docx">
 
     <button type="submit">Screen resumes</button>
     <div class="note">Demo only: upload sample or fake resumes. Files are
-      processed in a temporary folder and deleted straight after screening.</div>
+      processed in a temporary folder and kept for 24 hours so you can reopen the results, then deleted automatically.</div>
   </form>
 
   {% if report %}
   <div class="card">
     <h2 style="margin-top:0">Results</h2>
+    <div class="summary">
+      <span class="chip">{{ report.results|length }} ranked</span>
+      <span class="chip">{{ report.duplicates|length }} duplicate{{ '' if report.duplicates|length == 1 else 's' }}</span>
+      <span class="chip">{{ report.flagged|length }} flagged</span>
+      <span class="chip">{{ report.unreadable|length }} unreadable</span>
+    </div>
     <p class="muted">Keywords used
       {% if report.auto_keywords %}(picked automatically){% endif %}:
       {% for k in report.keywords %}<code>{{ k }}</code> {% endfor %}</p>
 
+    <h3>Ranked candidates</h3>
     {% if report.results %}
     <div class="scroll">
     <table>
-      <tr><th>#</th><th>Resume</th><th>Match</th><th>Status</th><th>Evidence</th></tr>
+      <tr><th>#</th><th>Resume</th><th>Match</th><th>Skills</th></tr>
       {% for r in report.results %}
       <tr>
         <td>{{ loop.index }}</td>
         <td>{{ r.file }}</td>
+        <td>{{ "%.0f"|format(r.score * 100) }}%</td>
         <td>
-          {{ "%.0f"|format(r.score * 100) }}%<br>
           <span class="muted small">{{ r.matched|length }}/{{ report.keywords|length }} skills</span>
-        </td>
-        <td>
-          {% if r.flags %}<span class="badge review">REVIEW</span>
-          {% else %}<span class="badge ok">OK</span>{% endif %}
-        </td>
-        <td>
-          {% if r.flags %}
-            <ul class="flags">{% for f in r.flags %}<li>{{ f }}</li>{% endfor %}</ul>
-          {% else %}<span class="muted">No issues found</span>{% endif %}
           {% if r.missing %}
-            <div class="muted small" style="margin-top:6px">Missing: {{ r.missing|join(", ") }}</div>
+            <div class="muted small">Missing: {{ r.missing|join(", ") }}</div>
           {% endif %}
         </td>
       </tr>
       {% endfor %}
     </table>
     </div>
-    <p class="note">Match combines skill coverage (70%) and text similarity (30%).
-       REVIEW means a human should look at this resume. Nothing is rejected
-       automatically. Scores are relative to the batch that was uploaded.</p>
+    <p class="note">Match combines skill coverage (70%) and text similarity (30%),
+       calculated only among the ranked resumes above. Duplicate copies and
+       flagged resumes are left out, so they cannot change anyone's score.</p>
+    {% else %}
+    <p class="muted">No resumes to rank.</p>
+    {% endif %}
+
+    {% if report.duplicates %}
+    <h3>Duplicate copies <span class="badge dup">{{ report.duplicates|length }}</span></h3>
+    <p class="muted small">One copy of each resume stays in the ranking above.
+       The other copies are listed here and are not used for match scores.</p>
+    {% for d in report.duplicates %}
+    <div class="item">
+      <div class="item-head">{{ d.file }} <span class="badge dup">DUPLICATE</span></div>
+      <div class="muted small">Copy of <strong>{{ d.duplicate_of }}</strong>
+        ({{ "%.0f"|format(d.similarity * 100) }}% similar, {{ d.reason }})</div>
+    </div>
+    {% endfor %}
+    {% endif %}
+
+    {% if report.flagged %}
+    <h3>Flagged for review <span class="badge review">{{ report.flagged|length }}</span></h3>
+    <p class="muted small">These resumes are not ranked and are not used when
+       match scores are calculated. A person should check each one.</p>
+    {% for f in report.flagged %}
+    <div class="item">
+      <div class="item-head">{{ f.file }} <span class="badge review">REVIEW</span></div>
+      <ul class="flags">{% for flag in f.flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
     {% endif %}
 
     {% if report.unreadable %}

@@ -134,8 +134,9 @@ def index():
         stored[display] = stored_name
 
     report = screen_files(job, parse_keywords(raw_keywords), files)
-    for item in report["results"] + report["unreadable"]:
-        item["stored"] = stored[item["file"]]
+    for key in ("results", "duplicates", "flagged", "unreadable"):
+        for item in report[key]:
+            item["stored"] = stored[item["file"]]
 
     save_session(sid, {"created": time.time(), "job": job,
                        "raw_keywords": raw_keywords, "report": report})
