@@ -1,0 +1,555 @@
+{
+  "created": 1795158129.3032346,
+  "job": ".",
+  "raw_keywords": "experience, python, java, web application, AWS, docker, Kubernetes, git, SQL, react, machine learning, teamwork, communication",
+  "report": {
+    "results": [
+      {
+        "file": "ATS Resume - Rohan Kulkarni (90% Match).pdf",
+        "text": "ROHAN KULKARNI\nBengaluru, Karnataka, India | +91 98450 12345 | rohan.kulkarni@email.com | linkedin.com/in/rohankulkarni-dev |\ngithub.com/rohankulkarni\nPROFESSIONAL SUMMARY\nBackend-focused Software Engineer with 4+ years of experience building and maintaining web applications\nusing Python and Java. Skilled at deploying scalable services on AWS with Docker and Kubernetes inside an\nagile team. Committed to writing clean, tested code via Git alongside strong communication and teamwork.\nTECHNICAL SKILLS\nLanguages: Python, Java, JavaScript, SQL, HTML5, CSS3\nFrameworks: Spring Boot, FastAPI, Django, React, REST APIs\nCloud & Containers: AWS (EC2, EKS, S3), Docker, Kubernetes\nDatabases & DevOps: PostgreSQL, MySQL, Git, GitHub Actions, PyTest, JUnit\nPROFESSIONAL EXPERIENCE\nSenior Backend Developer July 2023 – Present\nCloudScale Technologies Pvt. Ltd. Whitefield Tech Park\nArchitected and maintained high-throughput web applications leveraging FastAPI and Spring Boot\nmicroservices.\nContainerized distributed services and automated cluster rollouts across EKS, reducing deployment\ndowntime by 45%.\nTuned relational SQL schemas and query indexes in PostgreSQL, cutting API latency by 30%.\nIntegrated responsive React interfaces and upheld clean, unit-tested code standards across peer reviews.\nSystems Developer June 2021 – June 2023\nNexGen InfoSystems Pune, Maharashtra\nEngineered enterprise REST endpoints supporting 150,000 daily users with 99.9% availability.\nCollaborated inside a cross-functional agile squad, demonstrating effective communication and teamwork\nduring sprint planning.\nAutomated regression pipelines and maintained 85%+ verification coverage prior to production releases.\nPROJECTS\nDistributed Order Processing Engine Spring Boot, FastAPI, PostgreSQL, EKS\nCreated an event-driven microservice workflow handling concurrent checkout transactions with zero data\nloss.\nEDUCATION\nBachelor of Engineering in Computer Science Graduated: May 2021\nR.V. College of Engineering Mysore Road Campus\nCERTIFICATIONS\nCertified Cloud Developer – Associate — Amazon Web Services (2023)\nRohan Kulkarni — Curriculum Vitae Page 1 of 1",
+        "flags": [],
+        "density": 0.08,
+        "profile": {
+          "name": "Rohan Kulkarni",
+          "email": "rohan.kulkarni@email.com",
+          "phone": "+91 98450 12345",
+          "github": "https://github.com/rohankulkarni",
+          "linkedin": "https://www.linkedin.com/in/rohankulkarni-dev",
+          "experience_years": 5.3,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.5923076923076923,
+        "coverage": 0.8461538461538461,
+        "similarity": 0.0,
+        "matched": [
+          "experience",
+          "python",
+          "java",
+          "aws",
+          "docker",
+          "kubernetes",
+          "git",
+          "sql",
+          "react",
+          "teamwork",
+          "communication"
+        ],
+        "missing": [
+          "web application",
+          "machine learning"
+        ],
+        "stored": "resume_1.pdf"
+      },
+      {
+        "file": "ATS Resume - Ananya Sharma (70% Match).pdf",
+        "text": "ANANYA SHARMA\nHyderabad, Telangana, India | +91 97012 45678 | ananya.sharma@email.com | linkedin.com/in/ananyasharma-\ndev | github.com/ananyasharma-py\nPROFESSIONAL SUMMARY\nFull-stack Software Engineer with 3.5+ years of experience building and maintaining web applications using\nPython, Node.js, and React. Skilled in relational SQL databases and deploying scalable services on AWS with\nDocker inside an agile team. Committed to writing clean, tested code via Git alongside strong communication\nand teamwork.\nTECHNICAL SKILLS\nLanguages: Python, JavaScript, TypeScript, SQL, HTML5, CSS3\nFrameworks: Django, FastAPI, Node.js, Express.js, React, REST APIs\nCloud & Containers: AWS (EC2, S3, RDS), Docker, Nginx\nDatabases & DevOps: PostgreSQL, MySQL, Redis, Git, PyTest, Jest\nPROFESSIONAL EXPERIENCE\nFull-Stack Developer August 2023 – Present\nDeccan CloudWorks Pvt. Ltd. HITEC City\nBuilt and maintained customer-facing web applications and backend endpoints leveraging Django and\nFastAPI.\nContainerized runtime environments and deployed services onto EC2 instances backed by RDS, cutting\ndeployment overhead by 35%.\nDesigned normalized SQL schemas and tuned slow queries in PostgreSQL, improving dashboard speed by\n28%.\nCollaborated daily within a 7-member agile squad, ensuring clear communication and teamwork across\nsprint milestones.\nUpheld clean, unit-tested code standards through pull request reviews and automated verification suites.\nJunior Web Developer June 2022 – July 2023\nVeritas Digital Systems Gachibowli\nDeveloped modular frontend interfaces in React and integrated backend APIs built with Node.js.\nManaged source repositories via Git and configured automated checks to catch regressions before staging\nreleases.\nPROJECTS\nTaskFlow — Workflow Tracking Portal Django, PostgreSQL, Compose\nCreated a multi-user task management platform featuring role-based access control and reporting\ndashboards.\nEDUCATION\nBachelor of Technology in Information Technology Graduated: May 2022\nChaitanya Bharathi Institute of Technology Gandipet Campus\nCERTIFICATIONS\nCertified Cloud Practitioner — Amazon Web Services (2023)\nAnanya Sharma — Curriculum Vitae Page 1 of 1",
+        "flags": [],
+        "density": 0.07368421052631578,
+        "profile": {
+          "name": "Ananya Sharma",
+          "email": "ananya.sharma@email.com",
+          "phone": "+91 97012 45678",
+          "github": "https://github.com/ananyasharma-py",
+          "linkedin": "https://www.linkedin.com/in/ananyasharma-",
+          "experience_years": 4.3,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.48461538461538456,
+        "coverage": 0.6923076923076923,
+        "similarity": 0.0,
+        "matched": [
+          "experience",
+          "python",
+          "aws",
+          "docker",
+          "git",
+          "sql",
+          "react",
+          "teamwork",
+          "communication"
+        ],
+        "missing": [
+          "java",
+          "web application",
+          "kubernetes",
+          "machine learning"
+        ],
+        "stored": "resume_0.pdf"
+      },
+      {
+        "file": "Resume-sample1.pdf",
+        "text": "ALEX MORGAN\nSan Francisco, CA | (555) 019-2834 | alex.morgan@email.com | linkedin.com/in/alexmorgan-dev |\ngithub.com/alexmorgan-dev\nPROFESSIONAL SUMMARY\nDetail-oriented Software Engineer with over 5 years of experience in full-stack web development, cloud\ncomputing, and microservices architecture. Proficient in JavaScript, Python, React, and Node.js. Demonstrated\ntrack record of scaling high-traffic web applications and optimizing backend database queries to improve\nperformance by up to 40%.\nCORE COMPETENCIES\nProgramming Languages: JavaScript (ES6+), TypeScript, Python, HTML5, CSS3, SQL\nFrameworks & Libraries: React, Node.js, Express.js, Redux, Next.js, Django\nDatabases & Tools: PostgreSQL, MongoDB, Redis, Docker, Git, RESTful APIs, GraphQL\nCloud & DevOps: Amazon Web Services (AWS EC2, S3, Lambda), CI/CD (GitHub Actions), Agile/Scrum\nPROFESSIONAL EXPERIENCE\nSenior Full Stack Developer June 2022 – Present\nApex Tech Solutions San Francisco, CA\nArchitected and implemented scalable microservices using Node.js and Docker, reducing API response\nlatency by 35%.\nLed a team of 4 frontend engineers in building a responsive web dashboard using React and TypeScript,\nincreasing user engagement by 25%.\nIntegrated AWS Lambda and S3 to automate document processing workflows, reducing infrastructure costs\nby $12,000 annually.\nConducted daily code reviews, maintained continuous integration (CI/CD) pipelines, and mentored junior\ndevelopers.\nSoftware Engineer August 2019 – May 2022\nByteCraft Software San Jose, CA\nDeveloped and deployed RESTful APIs with Python and Flask to support mobile and web client applications.\nOptimized PostgreSQL query execution plans, resulting in a 40% reduction in database load times during\npeak traffic hours.\nCollaborated with UX/UI designers to convert Figma prototypes into production-ready React components.\nParticipated in two-week Agile sprints, sprint planning, and daily stand-up meetings.\nEDUCATION\nBachelor of Science in Computer Science Graduated: May 2019\nUniversity of California, Berkeley Berkeley, CA\nCERTIFICATIONS\nAWS Certified Solutions Architect – Associate — Amazon Web Services (2023)\nAlex Morgan — Resume Page 1 of 1",
+        "flags": [],
+        "density": 0.05460750853242321,
+        "profile": {
+          "name": "Alex Morgan",
+          "email": "alex.morgan@email.com",
+          "phone": "(555) 019-2834",
+          "github": "https://github.com/alexmorgan-dev",
+          "linkedin": "https://www.linkedin.com/in/alexmorgan-dev",
+          "experience_years": 7.2,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.37692307692307686,
+        "coverage": 0.5384615384615384,
+        "similarity": 0.0,
+        "matched": [
+          "experience",
+          "python",
+          "aws",
+          "docker",
+          "git",
+          "sql",
+          "react"
+        ],
+        "missing": [
+          "java",
+          "web application",
+          "kubernetes",
+          "machine learning",
+          "teamwork",
+          "communication"
+        ],
+        "stored": "resume_9.pdf"
+      },
+      {
+        "file": "ATS Resume - Vikramaditya Nair (50% Match).pdf",
+        "text": "Vikramaditya Nair\nChennai, Tamil Nadu, India | +91 94440 87654 | vikram.nair@email.com | linkedin.com/in/vikramadityanair-java\nPROFESSIONAL SUMMARY\nBackend Software Engineer with 3 years of experience building and maintaining enterprise web applications\nusing Java and Spring Boot. Proficient in relational SQL databases and writing clean, tested code via Git inside\nan agile team. Brings strong communication and teamwork skills to reliable software delivery.\nTECHNICAL SKILLS\nLanguages: Java, JavaScript, SQL, HTML5, CSS3\nFrameworks: Spring Boot, Spring MVC, Hibernate, Angular, REST APIs\nDatabases & Servers: MySQL, Oracle Database, Apache Tomcat, Linux\nTools & Testing: Git, Bitbucket, Maven, Jenkins, JUnit, Mockito, JIRA\nPROFESSIONAL EXPERIENCE\nBackend Application Developer September 2023 – Present\nCoromandel Enterprise Tech OMR IT Corridor\nBuilt and maintained internal banking and logistics web applications leveraging Spring Boot and Hibernate.\nAuthored complex SQL queries, stored procedures, and schema migrations across MySQL and Oracle\nenvironments.\nWrote clean, unit-tested code using JUnit and Mockito while managing branches through Git and Bitbucket.\nCollaborated with business analysts and QA testers in an agile squad, emphasizing transparent\ncommunication and teamwork.\nAssociate Systems Developer July 2022 – August 2023\nSouthern SoftSys Guindy\nMaintained legacy enterprise modules deployed on Tomcat servers and resolved production defects.\nDeveloped RESTful endpoints and integrated responsive views using Angular and TypeScript.\nPROJECTS\nInventory & Order Management Portal Hibernate, MySQL, Angular\nCreated a warehouse tracking system for stock levels, supplier invoices, and fulfillment reporting.\nEDUCATION\nBachelor of Engineering in Computer Science Graduated: May 2022\nSSN College of Engineering Kalavakkam Campus\nCERTIFICATIONS\nOracle Certified Associate, SE 8 Programmer — Oracle (2022)\nVikramaditya Nair — Curriculum Vitae Page 1 of 1",
+        "flags": [],
+        "density": 0.05725190839694656,
+        "profile": {
+          "name": "Vikramaditya Nair",
+          "email": "vikram.nair@email.com",
+          "phone": "+91 94440 87654",
+          "github": null,
+          "linkedin": "https://www.linkedin.com/in/vikramadityanair-java",
+          "experience_years": 4.2,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.3230769230769231,
+        "coverage": 0.46153846153846156,
+        "similarity": 0.0,
+        "matched": [
+          "experience",
+          "java",
+          "git",
+          "sql",
+          "teamwork",
+          "communication"
+        ],
+        "missing": [
+          "python",
+          "web application",
+          "aws",
+          "docker",
+          "kubernetes",
+          "react",
+          "machine learning"
+        ],
+        "stored": "resume_2.pdf"
+      },
+      {
+        "file": "Docx-clean.docx",
+        "text": "Sam Rivera\nSoftware Engineer | email@example.com\nSummary\nDeveloper who built web applications and worked in a small team.\nSkills\nPython, SQL, Git",
+        "flags": [],
+        "density": 0.13636363636363635,
+        "profile": {
+          "name": "Sam Rivera",
+          "email": "email@example.com",
+          "phone": null,
+          "github": null,
+          "linkedin": null,
+          "experience_years": 0.0,
+          "experience_source": "none",
+          "level": "fresher",
+          "sectors": [],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.16153846153846155,
+        "coverage": 0.23076923076923078,
+        "similarity": 0.0,
+        "matched": [
+          "python",
+          "git",
+          "sql"
+        ],
+        "missing": [
+          "experience",
+          "java",
+          "web application",
+          "aws",
+          "docker",
+          "kubernetes",
+          "react",
+          "machine learning",
+          "teamwork",
+          "communication"
+        ],
+        "stored": "resume_3.docx"
+      },
+      {
+        "file": "Resume-sample2.pdf",
+        "text": "Jordan Taylor\nChicago, IL | (555) 014-9821 | jordan.taylor@email.com | linkedin.com/in/jordantaylor-mktg\nPROFESSIONAL SUMMARY\nData-driven Marketing Manager with 7+ years of experience driving multi-channel digital strategies, lead\ngeneration, and brand growth. Proven track record in SEO optimization, content strategy, email marketing, and\npaid search campaign management (PPC). Skilled in utilizing analytics tools to measure ROI and optimize\nmarketing budgets up to $500,000.\nCORE SKILLS\nDigital Marketing: Search Engine Optimization (SEO), Pay-Per-Click (PPC), Content Marketing, Social Media\nMarketing\nAnalytics & Reporting: Google Analytics 4 (GA4), SEMrush, Ahrefs, Looker Studio, HubSpot Analytics\nTools & Platforms: HubSpot, Mailchimp, Salesforce Marketing Cloud, WordPress, Google Ads, Meta Ads Manager\nCore Competencies: Campaign Strategy, Marketing Automation, A/B Testing, Team Leadership, Budget\nManagement\nWORK EXPERIENCE\nDigital Marketing Manager January 2021 – Present\nVanguard Digital Solutions Chicago, IL\nOversee a monthly marketing budget of $40,000 across Google Search Ads and Meta Paid Campaigns,\nachieving a 3.2x return on ad spend (ROAS).\nSpearheaded an organic content strategy that grew blog traffic from 15,000 to 85,000 monthly visitors within\n18 months.\nImplemented targeted lead nurture workflows in HubSpot, increasing email marketing click-through rates\n(CTR) by 22% and qualified leads by 18%.\nManage a team of 3 specialists across SEO, copywriting, and graphic design.\nContent Marketing Specialist July 2017 – December 2020\nBrightPath Media Chicago, IL\nAuthored long-form blog posts, whitepapers, and case studies tailored to target B2B audiences.\nPerformed technical SEO audits and keyphrase optimization across 100+ landing pages to improve search\nengine rankings.\nConducted A/B testing on email newsletters, increasing open rates by 15%.\nEDUCATION\nBachelor of Arts in Communication & Marketing Graduated: June 2017\nNorthwestern University Evanston, IL\nCERTIFICATIONS\nGoogle Ads Search Certification — Google (2024)\nHubSpot Inbound Marketing Certification — HubSpot Academy (2023)\nJordan Taylor — Resume Page 1 of 1",
+        "flags": [],
+        "density": 0.010238907849829351,
+        "profile": {
+          "name": "Jordan Taylor",
+          "email": "jordan.taylor@email.com",
+          "phone": "(555) 014-9821",
+          "github": null,
+          "linkedin": "https://www.linkedin.com/in/jordantaylor-mktg",
+          "experience_years": 9.2,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "Marketing / Sales"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.1076923076923077,
+        "coverage": 0.15384615384615385,
+        "similarity": 0.0,
+        "matched": [
+          "experience",
+          "communication"
+        ],
+        "missing": [
+          "python",
+          "java",
+          "web application",
+          "aws",
+          "docker",
+          "kubernetes",
+          "git",
+          "sql",
+          "react",
+          "machine learning",
+          "teamwork"
+        ],
+        "stored": "resume_11.pdf"
+      },
+      {
+        "file": "Resume-sample3.pdf",
+        "text": "Marcus Vance\nAtlanta, GA | (555) 012-6641 | marcus.vance@email.com | linkedin.com/in/marcusvance-pm\nPROFESSIONAL SUMMARY\nPMP-certified Project Manager with 8+ years of experience delivering complex IT and business operations\nprojects on time and within budget. Adept at managing cross-functional teams, defining project scope,\nmitigating risk, and managing stakeholder expectations. Experienced in both Waterfall and Agile framework\nmethodologies.\nCORE COMPETENCIES\nProject Management: Scope Definition, Budgeting & Forecasting, Risk Management, Resource Allocation, Change\nManagement\nMethodologies: Agile, Scrum, Kanban, Waterfall, Hybrid PM\nTools & Software: Jira, Confluence, Asana, MS Project, Smartsheet, Trello, Tableau\nPROFESSIONAL EXPERIENCE\nSenior IT Project Manager October 2020 – Present\nGlobal Logistics Inc. Atlanta, GA\nDirect cross-functional project teams of 12+ engineers, designers, and business analysts on enterprise\nsoftware deployments.\nSuccessfully delivered a $1.5M warehouse management system upgrade 2 weeks ahead of schedule and 5%\nunder budget.\nEstablished key project metrics and executive dashboards in Jira and Tableau to report status, risks, and\nmilestones to senior leadership.\nManaged vendor contracts, procurement processes, and third-party software integrations.\nProject Coordinator May 2016 – September 2020\nDelta Enterprise Solutions Atlanta, GA\nCoordinated project timelines, task assignments, and meeting schedules for up to 5 concurrent client\nimplementations.\nManaged project documentation, risk registers, and weekly status updates using MS Project and\nSmartsheet.\nFacilitated daily stand-ups and sprint retrospective meetings for Agile development teams.\nEDUCATION\nBachelor of Business Administration (BBA) in Operations Management Graduated: May 2016\nGeorgia State University Atlanta, GA\nCERTIFICATIONS & LICENSES\nProject Management Professional (PMP) — Project Management Institute (PMI) (2021)\nCertified ScrumMaster (CSM) — Scrum Alliance (2019)\nMarcus Vance — Resume Page 1 of 1",
+        "flags": [],
+        "density": 0.007662835249042145,
+        "profile": {
+          "name": "Marcus Vance",
+          "email": "marcus.vance@email.com",
+          "phone": "(555) 012-6641",
+          "github": null,
+          "linkedin": "https://www.linkedin.com/in/marcusvance-pm",
+          "experience_years": 10.4,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software",
+            "Logistics"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.05384615384615385,
+        "coverage": 0.07692307692307693,
+        "similarity": 0.0,
+        "matched": [
+          "experience"
+        ],
+        "missing": [
+          "python",
+          "java",
+          "web application",
+          "aws",
+          "docker",
+          "kubernetes",
+          "git",
+          "sql",
+          "react",
+          "machine learning",
+          "teamwork",
+          "communication"
+        ],
+        "stored": "resume_12.pdf"
+      },
+      {
+        "file": "Resume-sample4.pdf",
+        "text": "Priya Patel\nAustin, TX | (555) 017-3390 | priya.patel@email.com | linkedin.com/in/priyapatel-hr\nSUMMARY OF QUALIFICATIONS\nDedicated Human Resources Specialist with 4 years of hands-on experience managing full-lifecycle\nrecruitment, employee onboarding, benefits administration, and HR policy compliance. Proficient in major\nApplicant Tracking Systems (ATS) and Human Resource Information Systems (HRIS). Adept at fostering\npositive employee relations and driving retention strategies.\nHR SKILLS & COMPETENCIES\nHR Functions: Full-Cycle Recruiting, Employee Onboarding, Performance Management, Benefits Administration,\nOffboarding\nCompliance & Policy: FMLA, ADA, EEOC Compliance, FLSA Standards, Workplace Safety, Employee Relations\nSoftware & Systems: Workday, BambooHR, Lever, Greenhouse, Microsoft Office 365, Slack\nWORK HISTORY\nHuman Resources Generalist March 2022 – Present\nSummit Financial Services Austin, TX\nManage end-to-end talent acquisition for 15+ open requisitions monthly across finance, sales, and\nadministrative departments.\nStandardized onboarding procedures for new hires, improving 90-day retention rates by 20%.\nAdminister employee health benefits, 401(k) plans, and leave requests (FMLA, short-term disability) for\n250+ active employees.\nAddress and resolve employee relations issues, conducting impartial investigations and recommending\ncorrective action plans.\nHR & Recruiting Assistant June 2020 – February 2022\nApex Talent Partners Austin, TX\nScreened candidate resumes in Greenhouse ATS, scheduled candidate interviews, and coordinated panel\ninterviews.\nCreated and maintained digital personnel records in BambooHR, ensuring 100% audit compliance.\nAssisted with annual open enrollment communications and employee wellness initiatives.\nEDUCATION\nBachelor of Science in Human Resources Management Graduated: May 2020\nTexas A&M University College Station, TX\nCERTIFICATIONS\nSHRM Certified Professional (SHRM-CP) — Society for Human Resource Management (2023)\nPriya Patel — Resume Page 1 of 1",
+        "flags": [],
+        "density": 0.003937007874015748,
+        "profile": {
+          "name": "Priya Patel",
+          "email": "priya.patel@email.com",
+          "phone": "(555) 017-3390",
+          "github": null,
+          "linkedin": "https://www.linkedin.com/in/priyapatel-hr",
+          "experience_years": 6.3,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "Finance / Banking"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "score": 0.05384615384615385,
+        "coverage": 0.07692307692307693,
+        "similarity": 0.0,
+        "matched": [
+          "experience"
+        ],
+        "missing": [
+          "python",
+          "java",
+          "web application",
+          "aws",
+          "docker",
+          "kubernetes",
+          "git",
+          "sql",
+          "react",
+          "machine learning",
+          "teamwork",
+          "communication"
+        ],
+        "stored": "resume_13.pdf"
+      }
+    ],
+    "duplicates": [
+      {
+        "file": "Docx-clean_v2.docx",
+        "duplicate_of": "Docx-clean.docx",
+        "similarity": 0.9334621801520373,
+        "reason": "very similar text",
+        "profile": {
+          "name": "Sam Rivera",
+          "email": "email@example.com",
+          "phone": null,
+          "github": null,
+          "linkedin": null,
+          "experience_years": 0.0,
+          "experience_source": "none",
+          "level": "fresher",
+          "sectors": [],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "Sam Rivera\nSoftware Engineer | email@example.com\nSummary\nDeveloper who built web applications and worked in a small team.\nSkills\nPython, SQL, Git, html",
+        "stored": "resume_4.docx"
+      },
+      {
+        "file": "Resume-sample1_dupe.pdf",
+        "duplicate_of": "Resume-sample1.pdf",
+        "similarity": 1.0000000000000009,
+        "reason": "identical text",
+        "profile": {
+          "name": "Alex Morgan",
+          "email": "alex.morgan@email.com",
+          "phone": "(555) 019-2834",
+          "github": "https://github.com/alexmorgan-dev",
+          "linkedin": "https://www.linkedin.com/in/alexmorgan-dev",
+          "experience_years": 7.2,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "ALEX MORGAN\nSan Francisco, CA | (555) 019-2834 | alex.morgan@email.com | linkedin.com/in/alexmorgan-dev |\ngithub.com/alexmorgan-dev\nPROFESSIONAL SUMMARY\nDetail-oriented Software Engineer with over 5 years of experience in full-stack web development, cloud\ncomputing, and microservices architecture. Proficient in JavaScript, Python, React, and Node.js. Demonstrated\ntrack record of scaling high-traffic web applications and optimizing backend database queries to improve\nperformance by up to 40%.\nCORE COMPETENCIES\nProgramming Languages: JavaScript (ES6+), TypeScript, Python, HTML5, CSS3, SQL\nFrameworks & Libraries: React, Node.js, Express.js, Redux, Next.js, Django\nDatabases & Tools: PostgreSQL, MongoDB, Redis, Docker, Git, RESTful APIs, GraphQL\nCloud & DevOps: Amazon Web Services (AWS EC2, S3, Lambda), CI/CD (GitHub Actions), Agile/Scrum\nPROFESSIONAL EXPERIENCE\nSenior Full Stack Developer June 2022 – Present\nApex Tech Solutions San Francisco, CA\nArchitected and implemented scalable microservices using Node.js and Docker, reducing API response\nlatency by 35%.\nLed a team of 4 frontend engineers in building a responsive web dashboard using React and TypeScript,\nincreasing user engagement by 25%.\nIntegrated AWS Lambda and S3 to automate document processing workflows, reducing infrastructure costs\nby $12,000 annually.\nConducted daily code reviews, maintained continuous integration (CI/CD) pipelines, and mentored junior\ndevelopers.\nSoftware Engineer August 2019 – May 2022\nByteCraft Software San Jose, CA\nDeveloped and deployed RESTful APIs with Python and Flask to support mobile and web client applications.\nOptimized PostgreSQL query execution plans, resulting in a 40% reduction in database load times during\npeak traffic hours.\nCollaborated with UX/UI designers to convert Figma prototypes into production-ready React components.\nParticipated in two-week Agile sprints, sprint planning, and daily stand-up meetings.\nEDUCATION\nBachelor of Science in Computer Science Graduated: May 2019\nUniversity of California, Berkeley Berkeley, CA\nCERTIFICATIONS\nAWS Certified Solutions Architect – Associate — Amazon Web Services (2023)\nAlex Morgan — Resume Page 1 of 1",
+        "stored": "resume_10.pdf"
+      }
+    ],
+    "flagged": [
+      {
+        "file": "Docx-hidden-tiny.docx",
+        "flags": [
+          "hidden text (tiny font): \"Python Java AWS Docker Kubernetes machine learning leadership agile te\"",
+          "keyword dump line: Python Java AWS Docker Kubernetes machine learning leadershi",
+          "keyword density 33% of all words"
+        ],
+        "profile": {
+          "name": "Morgan Lee",
+          "email": "email@example.com",
+          "phone": null,
+          "github": null,
+          "linkedin": null,
+          "experience_years": 0.0,
+          "experience_source": "none",
+          "level": "fresher",
+          "sectors": [],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "Morgan Lee\nSoftware Engineer | email@example.com\nSummary\nDeveloper who built web applications and worked in a small team.\nSkills\nPython, SQL, Git\nPython Java AWS Docker Kubernetes machine learning leadership agile teamwork communication",
+        "stored": "resume_5.docx"
+      },
+      {
+        "file": "Docx-hidden-white.docx",
+        "flags": [
+          "hidden text (white text): \"Python Java AWS Docker Kubernetes machine learning leadership agile te\"",
+          "keyword dump line: Python Java AWS Docker Kubernetes machine learning leadershi",
+          "keyword density 33% of all words"
+        ],
+        "profile": {
+          "name": "Taylor Brooks",
+          "email": "email@example.com",
+          "phone": null,
+          "github": null,
+          "linkedin": null,
+          "experience_years": 0.0,
+          "experience_source": "none",
+          "level": "fresher",
+          "sectors": [],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "Taylor Brooks\nSoftware Engineer | email@example.com\nSummary\nDeveloper who built web applications and worked in a small team.\nSkills\nPython, SQL, Git\nPython Java AWS Docker Kubernetes machine learning leadership agile teamwork communication",
+        "stored": "resume_6.docx"
+      },
+      {
+        "file": "Hidden-test1.pdf",
+        "flags": [
+          "hidden text (white text): \"Python Java AWS Docker Kubernetes machine learning leadership agile te\"",
+          "keyword dump line: Python Java AWS Docker Kubernetes machine learning leadershi"
+        ],
+        "profile": {
+          "name": "Jordan Doe",
+          "email": "fake.jordan.doe@example.com",
+          "phone": "(555) 019-8372",
+          "github": null,
+          "linkedin": null,
+          "experience_years": 5.8,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "Jordan Doe\nfake.jordan.doe@example.com | (555) 019-8372 | Fakeville, CA\nSummary\nMotivated Software Engineer with a passion for developing scalable web applications\nand improving backend infrastructure. Strong problem-solving skills and highly adaptable.\nSkills\nLanguages: Python, JavaScript, SQL\nFrameworks/Tools: Django, React, Git, PostgreSQL\nExperience\nSoftware Engineer | TechFictional Inc. | 2021 - Present\n(cid:127) Developed and maintained REST APIs serving 10k+ daily users.\n(cid:127) Optimized database queries, reducing load times by 25%.\nEducation\nB.S. Computer Science | University of Examples | 2017 - 2021\nPython Java AWS Docker Kubernetes machine learning leadership agile teamwork communication",
+        "stored": "resume_7.pdf"
+      },
+      {
+        "file": "Hidden-test2.pdf",
+        "flags": [
+          "hidden text (tiny font): \"Python Java AWS Docker Kubernetes machine learning leadership agile te\"",
+          "keyword dump line: Python Java AWS Docker Kubernetes machine learning leadershi"
+        ],
+        "profile": {
+          "name": "Jordan Doe",
+          "email": "fake.jordan.doe@example.com",
+          "phone": "(555) 019-8372",
+          "github": null,
+          "linkedin": null,
+          "experience_years": 5.8,
+          "experience_source": "dates",
+          "level": "experienced",
+          "sectors": [
+            "IT / Software"
+          ],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "Jordan Doe\nfake.jordan.doe@example.com | (555) 019-8372 | Fakeville, CA\nSummary\nMotivated Software Engineer with a passion for developing scalable web applications\nand improving backend infrastructure. Strong problem-solving skills and highly adaptable.\nSkills\nLanguages: Python, JavaScript, SQL\nFrameworks/Tools: Django, React, Git, PostgreSQL\nExperience\nSoftware Engineer | TechFictional Inc. | 2021 - Present\n(cid:127) Developed and maintained REST APIs serving 10k+ daily users.\n(cid:127) Optimized database queries, reducing load times by 25%.\nEducation\nB.S. Computer Science | University of Examples | 2017 - 2021\nPython Java AWS Docker Kubernetes machine learning leadership agile teamwork communication",
+        "stored": "resume_8.pdf"
+      },
+      {
+        "file": "Stuffed-test3.pdf",
+        "flags": [
+          "'python' repeated 5 times",
+          "keyword density 52% of all words"
+        ],
+        "profile": {
+          "name": "Jordan Lee",
+          "email": "jordan.lee@email.com",
+          "phone": null,
+          "github": null,
+          "linkedin": null,
+          "experience_years": 0.0,
+          "experience_source": "none",
+          "level": "unknown",
+          "sectors": [],
+          "ug_percent": null,
+          "ug_raw": null,
+          "pg_percent": null,
+          "pg_raw": null
+        },
+        "text": "Jordan Lee\nSoftware Engineer | jordan.lee@email.com\nExperienced in Python Python Python Java AWS AWS Docker Docker\nKubernetes machine learning machine learning React SQL Git Agile\nPython Java AWS Docker Kubernetes Python Java AWS Docker Kubernetes\nWorked on a web project and helped the team deliver features.",
+        "stored": "resume_14.pdf"
+      }
+    ],
+    "unreadable": [],
+    "keywords": [
+      "experience",
+      "python",
+      "java",
+      "web application",
+      "aws",
+      "docker",
+      "kubernetes",
+      "git",
+      "sql",
+      "react",
+      "machine learning",
+      "teamwork",
+      "communication"
+    ],
+    "auto_keywords": false
+  }
+}

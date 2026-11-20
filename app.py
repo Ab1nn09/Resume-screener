@@ -6,7 +6,7 @@ import time
 import uuid
 
 from flask import Flask, abort, redirect, render_template, request, url_for
-
+from filters import apply_filters, available_sectors, parse_filters
 from screener import screen_files
 
 app = Flask(__name__)
@@ -148,9 +148,13 @@ def results(sid):
     data = load_session(sid)
     if data is None:
         abort(404)
+    report = dict(data["report"])
+    sectors = available_sectors(report["results"])
+    flt = parse_filters(request.args, sectors)
+    report["results"] = apply_filters(report["results"], flt)
     return render_template("index.html", job=data["job"],
-                           keywords=data["raw_keywords"],
-                           report=data["report"], sid=sid)
+                           keywords=data["raw_keywords"], report=report,
+                           sid=sid, flt=flt, sectors_available=sectors)
 
 
 if __name__ == "__main__":

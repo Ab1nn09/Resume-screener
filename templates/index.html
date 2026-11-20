@@ -65,6 +65,16 @@
   .item:last-child { border-bottom:0; }
   .item-head { display:flex; flex-wrap:wrap; gap:10px; align-items:center;
                font-weight:600; margin-bottom:4px; }
+  .nomatch { background:var(--border); color:var(--muted); }
+  .filters { border:1px solid var(--border); border-radius:10px;
+             padding:14px 16px; margin:12px 0 16px; }
+  .filter-title { font-weight:700; margin-bottom:6px; }
+  .filter-row { display:flex; flex-wrap:wrap; gap:8px 16px;
+                align-items:center; margin:6px 0; }
+  label.radio { display:inline-flex; gap:6px; align-items:center;
+                font-weight:500; margin:0; }
+  .filters button { margin-top:8px; padding:8px 18px; }
+  .reset { margin-left:12px; font-size:.9rem; color:var(--accent); }
   code { background:var(--bg); padding:1px 6px; border-radius:4px; }
 </style>
 </head>
@@ -111,14 +121,45 @@
       {% for k in report.keywords %}<code>{{ k }}</code> {% endfor %}</p>
 
     <h3>Ranked candidates</h3>
+    {% if sid and report.results %}
+    <form class="filters" method="get" action="{{ url_for('results', sid=sid) }}">
+      <div class="filter-title">Filters
+        <span class="hint">(they change the order, never the match %)</span></div>
+      <div class="filter-row">
+        <span class="muted small">Candidates:</span>
+        <label class="radio"><input type="radio" name="level" value="any"
+          {% if not flt or flt.level == 'any' %}checked{% endif %}> Any</label>
+        <label class="radio"><input type="radio" name="level" value="fresher"
+          {% if flt and flt.level == 'fresher' %}checked{% endif %}> Freshers</label>
+        <label class="radio"><input type="radio" name="level" value="experienced"
+          {% if flt and flt.level == 'experienced' %}checked{% endif %}> Experienced</label>
+      </div>
+      <div class="filter-row" id="sector-box">
+        <span class="muted small">Sector:</span>
+        {% for s in sectors_available|default([]) %}
+        <label class="radio"><input type="checkbox" name="sector" value="{{ s }}"
+          {% if flt and s in flt.sectors %}checked{% endif %}> {{ s }}</label>
+        {% else %}
+        <span class="muted small">No sectors were detected in this batch.</span>
+        {% endfor %}
+      </div>
+      <button type="submit">Apply</button>
+      <a class="reset" href="{{ url_for('results', sid=sid) }}">Reset</a>
+    </form>
+    {% endif %}
+
     {% if report.results %}
     <div class="scroll">
     <table>
-      <tr><th>#</th><th>Resume</th><th>Match</th><th>Skills</th></tr>
+      <tr><th>#</th><th>Resume</th><th>Match</th><th>Skills</th>{% if flt and flt.active %}<th>Filter fit</th>{% endif %}</tr>
       {% for r in report.results %}
       <tr>
         <td>{{ loop.index }}</td>
-        <td>{{ r.file }}</td>
+        <td>{{ r.file }}
+          {% if flt and flt.active %}
+          <div class="muted small">{{ r.profile.level|capitalize }}{% if r.profile.experience_years %} · {{ r.profile.experience_years }} yrs{% endif %}{% if r.profile.sectors %} · {{ r.profile.sectors|join(", ") }}{% endif %}</div>
+          {% endif %}
+        </td>
         <td>{{ "%.0f"|format(r.score * 100) }}%</td>
         <td>
           <span class="muted small">{{ r.matched|length }}/{{ report.keywords|length }} skills</span>
@@ -126,13 +167,26 @@
             <div class="muted small">Missing: {{ r.missing|join(", ") }}</div>
           {% endif %}
         </td>
+        {% if flt and flt.active %}
+        <td>
+          {% if r.fit == 'matches' %}<span class="badge ok">MATCHES</span>
+          {% elif r.fit == 'unclear' %}<span class="badge dup">UNCLEAR</span>
+          {% else %}<span class="badge nomatch">NO MATCH</span>{% endif %}
+        </td>
+        {% endif %}
       </tr>
       {% endfor %}
     </table>
     </div>
-    <p class="note">Match combines skill coverage (70%) and text similarity (30%),
-       calculated only among the ranked resumes above. Duplicate copies and
-       flagged resumes are left out, so they cannot change anyone's score.</p>
+    <p class="note">The match % is based on skills only (skill coverage 70%,
+       text similarity 30%), calculated only among the ranked resumes, and it
+       never changes with filters.
+       {% if flt and flt.active %}Filters only change the order: candidates who
+       match come first, then those where it could not be determined, then the
+       rest.{% if flt.level == 'experienced' %} Experienced candidates are ordered
+       by whole years of experience, then by match %.{% endif %}{% endif %}
+       Duplicate copies and flagged resumes are left out, so they cannot change
+       anyone's score.</p>
     {% else %}
     <p class="muted">No resumes to rank.</p>
     {% endif %}
@@ -173,5 +227,19 @@
   </div>
   {% endif %}
 </div>
+<script>
+(function () {
+  var box = document.getElementById("sector-box");
+  if (!box) return;
+  function sync() {
+    var on = document.querySelector('input[name="level"]:checked');
+    box.style.display = (on && on.value === "experienced") ? "flex" : "none";
+  }
+  document.querySelectorAll('input[name="level"]').forEach(function (r) {
+    r.addEventListener("change", sync);
+  });
+  sync();
+})();
+</script>
 </body>
 </html>
