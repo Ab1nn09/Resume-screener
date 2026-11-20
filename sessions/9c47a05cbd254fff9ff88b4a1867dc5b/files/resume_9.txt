@@ -1,3 +1,0 @@
-Software Engineer
-
-We are looking for a Software Engineer with experience in Python and Java to build and maintain web applications. You will work with AWS, Docker and Kubernetes to deploy scalable services, collaborate in an agile team, and write clean, tested code using Git. Knowledge of SQL, React and machine learning is a plus. Strong communication and teamwork skills are required.
