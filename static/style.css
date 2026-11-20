@@ -97,3 +97,13 @@ pre.doc-text { white-space:pre-wrap; word-wrap:break-word; font:inherit;
 .pickbar { display:flex; flex-wrap:wrap; align-items:center; gap:12px;
            margin-top:12px; }
 th.check, td.check { width:34px; }
+
+.contact { margin:10px 0 0; padding:12px 14px; border:1px dashed var(--border);
+           border-radius:10px; }
+.contact-row { display:flex; flex-wrap:wrap; align-items:center;
+               gap:6px 12px; margin:4px 0; }
+.contact-label { width:72px; font-weight:600; color:var(--muted); font-size:.85rem; }
+.contact a { word-break:break-all; }
+button.mini { margin-top:0; padding:3px 12px; font-size:.82rem;
+              background:transparent; color:var(--accent);
+              border:1px solid var(--border); }

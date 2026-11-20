@@ -37,7 +37,32 @@
       </div>
       <p style="margin:10px 0 0">
         <a class="btn secondary" href="{{ url_for('reader', sid=sid, stored=c.stored) }}" target="_blank" rel="noopener">Open resume</a>
+        <button type="button" class="btn secondary toggle-contact">Show contact details</button>
       </p>
+      <div class="contact" hidden data-name="{{ c.profile.name or '' }}">
+        <div class="contact-row"><span class="contact-label">Email</span>
+          {% if c.profile.email %}
+          <a class="contact-email" href="mailto:{{ c.profile.email }}">{{ c.profile.email }}</a>
+          <button type="button" class="mini copy-message">Copy message</button>
+          {% else %}<span class="muted">Not found</span>{% endif %}
+        </div>
+        <div class="contact-row"><span class="contact-label">Phone</span>
+          {% if c.profile.phone %}
+          <span>{{ c.profile.phone }}</span>
+          <button type="button" class="mini copy-phone" data-phone="{{ c.profile.phone }}">Copy</button>
+          {% else %}<span class="muted">Not found</span>{% endif %}
+        </div>
+        <div class="contact-row"><span class="contact-label">GitHub</span>
+          {% if c.profile.github and c.profile.github.startswith('https://github.com/') %}
+          <a href="{{ c.profile.github }}" target="_blank" rel="noopener noreferrer">{{ c.profile.github }}</a>
+          {% else %}<span class="muted">Not found</span>{% endif %}
+        </div>
+        <div class="contact-row"><span class="contact-label">LinkedIn</span>
+          {% if c.profile.linkedin and c.profile.linkedin.startswith('https://www.linkedin.com/in/') %}
+          <a href="{{ c.profile.linkedin }}" target="_blank" rel="noopener noreferrer">{{ c.profile.linkedin }}</a>
+          {% else %}<span class="muted">Not found</span>{% endif %}
+        </div>
+      </div>
       <div class="decision-row">
         <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="accepted"
           {% if c.decision.status == 'accepted' %}checked{% endif %}> Accept</label>
@@ -61,4 +86,96 @@
        candidates you want to review, and press <strong>Review shortlisted</strong>.</p>
   </div>
   {% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) {
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function (resolve, reject) {
+      var box = document.createElement("textarea");
+      box.value = text;
+      box.style.position = "fixed";
+      box.style.opacity = "0";
+      document.body.appendChild(box);
+      box.select();
+      try { document.execCommand("copy") ? resolve() : reject(); }
+      catch (e) { reject(e); }
+      document.body.removeChild(box);
+    });
+  }
+
+  function flash(button, text) {
+    var old = button.textContent;
+    button.textContent = text;
+    setTimeout(function () { button.textContent = old; }, 1500);
+  }
+
+  // Builds the email from what is typed in the card right now,
+  // so the note does not have to be saved first.
+  function compose(card) {
+    var name = (card.querySelector(".contact").dataset.name || "").trim() || "Applicant";
+    var picked = card.querySelector('input[type="radio"]:checked');
+    var status = picked ? picked.value : "pending";
+    var note = card.querySelector("textarea.note").value.trim();
+    var subject = status === "accepted" ? "Your application - next steps"
+                : status === "rejected" ? "Update on your application"
+                : "Your application";
+    var lines = ["Dear " + name + ",", ""];
+    if (note) {
+      lines.push(note, "");
+    } else if (status === "accepted") {
+      lines.push("Thank you for applying. We would like to move your application forward.", "");
+    } else if (status === "rejected") {
+      lines.push("Thank you for applying. After careful review, we will not be moving forward with your application at this time.", "");
+    }
+    lines.push("Regards,", "Recruitment team");
+    return { subject: subject, lines: lines };
+  }
+
+  document.querySelectorAll(".cand").forEach(function (card) {
+    var panel = card.querySelector(".contact");
+
+    card.querySelector(".toggle-contact").addEventListener("click", function () {
+      panel.hidden = !panel.hidden;
+      this.textContent = panel.hidden ? "Show contact details" : "Hide contact details";
+    });
+
+    var mail = card.querySelector(".contact-email");
+    if (mail) {
+      var address = mail.textContent.trim();
+      mail.addEventListener("click", function () {
+        var m = compose(card);
+        // the browser then follows the link and opens the mail app
+        mail.href = "mailto:" + address + "?subject=" + encodeURIComponent(m.subject) +
+                    "&body=" + encodeURIComponent(m.lines.join("\r\n"));
+      });
+      card.querySelector(".copy-message").addEventListener("click", function () {
+        var m = compose(card);
+        var button = this;
+        copyText("Subject: " + m.subject + "\n\n" + m.lines.join("\n")).then(
+          function () { flash(button, "Copied"); },
+          function () { flash(button, "Copy failed"); });
+      });
+    }
+
+    var phone = card.querySelector(".copy-phone");
+    if (phone) {
+      phone.addEventListener("click", function () {
+        var ok = window.confirm(
+          "This is personal contact information.\n" +
+          "Use it only for recruitment purposes.\n\n" +
+          "Copy the phone number to the clipboard?");
+        if (!ok) return;
+        copyText(phone.dataset.phone).then(
+          function () { flash(phone, "Copied"); },
+          function () { flash(phone, "Copy failed"); });
+      });
+    }
+  });
+})();
+</script>
 {% endblock %}
