@@ -28,7 +28,7 @@
       {% for c in cols %}
       <td class="{{ 'best' if c.best_score }}">
         <strong>{{ "%.0f"|format(c.score * 100) }}%</strong>{% if c.best_score %}<span class="best-tag">&#9733; highest</span>{% endif %}
-        <div class="bar"><span style="width: {{ "%.0f"|format(c.score * 100) }}%"></span></div>
+        <div class="bar"><span style="width: {{ (c.score * 100)|round|int }}%"></span></div>
       </td>
       {% endfor %}
     </tr>
