@@ -238,7 +238,43 @@ def decide(sid):
     params = filter_params(request.form, data["report"])
     return redirect(url_for("review", sid=sid, saved=1, **params))
 
+# ---------- Comparison ----------
+MAX_COMPARE = 3
 
+
+@app.route("/compare/<sid>")
+def compare(sid):
+    data = load_or_404(sid)
+    report = data["report"]
+    by_stored = {r["stored"]: r for r in report["results"]}
+    chosen = [s for s in dict.fromkeys(request.args.getlist("c"))
+              if s in by_stored][:MAX_COMPARE]          # ranked resumes only
+    decisions = data.get("decisions", {})
+    cols = []
+    for s in chosen:
+        col = dict(by_stored[s])
+        col["decision"] = decisions.get(s, {"status": "pending", "note": ""})
+        cols.append(col)
+
+    if len(cols) >= 2:
+        scores = [c["score"] for c in cols]
+        years = [c["profile"].get("experience_years") or 0 for c in cols]
+        for c in cols:
+            others = set()
+            for o in cols:
+                if o is not c:
+                    others.update(o["matched"])
+            c["unique"] = [k for k in report["keywords"]
+                           if k in c["matched"] and k not in others]
+            # a "best" marker only means something when the values differ
+            c["best_score"] = len(set(scores)) > 1 and c["score"] == max(scores)
+            c["best_years"] = (len(set(years)) > 1 and max(years) > 0
+                               and (c["profile"].get("experience_years") or 0) == max(years))
+
+    params = filter_params(request.args, report)
+    return render_template("compare.html", sid=sid, cols=cols,
+                           keywords=report["keywords"],
+                           back_url=url_for("review", sid=sid, **params))
 # ---------- Reading resumes ----------
 @app.route("/file/<sid>/<stored>")
 def resume_file(sid, stored):

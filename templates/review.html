@@ -18,6 +18,15 @@
     <span class="chip">{{ counts.pending }} undecided</span>
   </div>
 
+  {% if candidates|length >= 2 %}
+  <form id="compare-form" method="get" action="{{ url_for('compare', sid=sid) }}">
+    {% if params.level %}<input type="hidden" name="level" value="{{ params.level }}">{% endif %}
+    {% for s in params.sector|default([]) %}<input type="hidden" name="sector" value="{{ s }}">{% endfor %}
+    <p class="muted small">To compare, tick <strong>Compare</strong> on two or three cards.
+      <button type="submit" class="btn secondary" id="compare-btn" disabled>Compare selected (<span id="cmp-count">0</span>)</button></p>
+  </form>
+  {% endif %}
+
   {% if candidates %}
   <form method="post" action="{{ url_for('decide', sid=sid) }}">
     {% if params.level %}<input type="hidden" name="level" value="{{ params.level }}">{% endif %}
@@ -38,11 +47,16 @@
       <p style="margin:10px 0 0">
         <a class="btn secondary" href="{{ url_for('reader', sid=sid, stored=c.stored) }}" target="_blank" rel="noopener">Open resume</a>
         <button type="button" class="btn secondary toggle-contact">Show contact details</button>
+        {% if candidates|length >= 2 %}
+        <label class="compare-pick"><input type="checkbox" class="cmp" name="c" value="{{ c.stored }}" form="compare-form"> Compare</label>
+        {% endif %}
       </p>
       <div class="contact" hidden data-name="{{ c.profile.name or '' }}">
         <div class="contact-row"><span class="contact-label">Email</span>
           {% if c.profile.email %}
           <a class="contact-email" href="mailto:{{ c.profile.email }}">{{ c.profile.email }}</a>
+          <a class="btn secondary mini-a gmail-link" target="_blank" rel="noopener noreferrer"
+             href="https://mail.google.com/mail/?view=cm&amp;fs=1&amp;to={{ c.profile.email|urlencode }}">Open in Gmail</a>
           <button type="button" class="mini copy-message">Copy message</button>
           {% else %}<span class="muted">Not found</span>{% endif %}
         </div>
@@ -136,6 +150,19 @@
     return { subject: subject, lines: lines };
   }
 
+  var picks = document.querySelectorAll("input.cmp");
+  var compareBtn = document.getElementById("compare-btn");
+  var compareCount = document.getElementById("cmp-count");
+  function updateCompare() {
+    var n = 0;
+    picks.forEach(function (p) { if (p.checked) n++; });
+    picks.forEach(function (p) { p.disabled = !p.checked && n >= 3; });   // at most three
+    if (compareCount) compareCount.textContent = n;
+    if (compareBtn) compareBtn.disabled = n < 2;
+  }
+  picks.forEach(function (p) { p.addEventListener("change", updateCompare); });
+  updateCompare();
+
   document.querySelectorAll(".cand").forEach(function (card) {
     var panel = card.querySelector(".contact");
 
@@ -152,6 +179,13 @@
         // the browser then follows the link and opens the mail app
         mail.href = "mailto:" + address + "?subject=" + encodeURIComponent(m.subject) +
                     "&body=" + encodeURIComponent(m.lines.join("\r\n"));
+      });
+      var gmail = card.querySelector(".gmail-link");
+      gmail.addEventListener("click", function () {
+        var m = compose(card);
+        gmail.href = "https://mail.google.com/mail/?view=cm&fs=1&to=" + encodeURIComponent(address) +
+                     "&su=" + encodeURIComponent(m.subject) +
+                     "&body=" + encodeURIComponent(m.lines.join("\n"));
       });
       card.querySelector(".copy-message").addEventListener("click", function () {
         var m = compose(card);

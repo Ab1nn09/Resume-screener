@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Compare candidates{% endblock %}
+{% block content %}
+  <div class="topbar">
+    <div>
+      <h1>Compare candidates</h1>
+      <p class="sub">Side by side, so the differences are easy to see.</p>
+    </div>
+    <a class="btn secondary" href="{{ back_url }}">&larr; Back to review</a>
+  </div>
+
+  {% if cols|length < 2 %}
+  <div class="card">
+    <p>Pick two or three candidates on the review page (tick <strong>Compare</strong>
+       on their cards), then press <strong>Compare selected</strong>.</p>
+  </div>
+  {% else %}
+  <div class="scroll">
+  <table class="compare">
+    <tr>
+      <th class="row-label"></th>
+      {% for c in cols %}
+      <th>{{ c.profile.name or c.file }}<div class="muted small">{{ c.file }}</div></th>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Match</th>
+      {% for c in cols %}
+      <td class="{{ 'best' if c.best_score }}">
+        <strong>{{ "%.0f"|format(c.score * 100) }}%</strong>{% if c.best_score %}<span class="best-tag">&#9733; highest</span>{% endif %}
+        <div class="bar"><span style="width: {{ "%.0f"|format(c.score * 100) }}%"></span></div>
+      </td>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Level</th>
+      {% for c in cols %}<td>{{ c.profile.level|capitalize }}</td>{% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Experience</th>
+      {% for c in cols %}
+      <td class="{{ 'best' if c.best_years }}">
+        {% if c.profile.experience_years %}{{ c.profile.experience_years }} yrs{% else %}<span class="muted">None found</span>{% endif %}
+        {% if c.best_years %}<span class="best-tag">&#9733; most</span>{% endif %}
+      </td>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Sector</th>
+      {% for c in cols %}<td>{% if c.profile.sectors %}{{ c.profile.sectors|join(", ") }}{% else %}<span class="muted">Not detected</span>{% endif %}</td>{% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Skills matched</th>
+      {% for c in cols %}<td>{{ c.matched|length }} of {{ keywords|length }}</td>{% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Only this one has</th>
+      {% for c in cols %}
+      <td>{% if c.unique %}<div class="chips">{% for k in c.unique %}<span class="skill-chip unique">{{ k }}</span>{% endfor %}</div>{% else %}<span class="muted">Nothing unique</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Missing</th>
+      {% for c in cols %}
+      <td>{% if c.missing %}<div class="chips">{% for k in c.missing %}<span class="skill-chip missing">{{ k }}</span>{% endfor %}</div>{% else %}<span class="muted">Nothing missing</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    <tr>
+      <th class="row-label">Decision</th>
+      {% for c in cols %}<td><span class="badge status-{{ c.decision.status }}">{{ c.decision.status|upper }}</span></td>{% endfor %}
+    </tr>
+  </table>
+  </div>
+
+  <h3>Skill by skill</h3>
+  <div class="scroll">
+  <table class="compare">
+    <tr>
+      <th class="row-label">Skill</th>
+      {% for c in cols %}<th>{{ c.profile.name or c.file }}</th>{% endfor %}
+    </tr>
+    {% for k in keywords %}
+    <tr>
+      <th class="row-label" style="text-transform:none;letter-spacing:0">{{ k }}</th>
+      {% for c in cols %}
+      <td>{% if k in c.matched %}<span class="yes">&#10003; has it</span>{% else %}<span class="no">&mdash;</span>{% endif %}</td>
+      {% endfor %}
+    </tr>
+    {% endfor %}
+  </table>
+  </div>
+
+  <h3>Resumes</h3>
+  <div class="scroll">
+  <table class="compare">
+    <tr>
+      {% for c in cols %}
+      <td><strong>{{ c.file }}</strong>
+        <a class="small" href="{{ url_for('reader', sid=sid, stored=c.stored) }}" target="_blank" rel="noopener">Open full resume</a>
+        <pre class="doc-text limited">{{ c.text }}</pre></td>
+      {% endfor %}
+    </tr>
+  </table>
+  </div>
+  {% endif %}
+{% endblock %}

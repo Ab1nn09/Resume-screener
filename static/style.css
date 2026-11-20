@@ -107,3 +107,24 @@ th.check, td.check { width:34px; }
 button.mini { margin-top:0; padding:3px 12px; font-size:.82rem;
               background:transparent; color:var(--accent);
               border:1px solid var(--border); }
+
+table.compare { min-width:640px; table-layout:fixed; }
+table.compare th, table.compare td { width:auto; }
+table.compare th.row-label { width:130px; color:var(--muted); font-size:.82rem;
+                             text-transform:uppercase; letter-spacing:.04em; }
+td.best { background:var(--ok-bg); }
+.best-tag { color:var(--ok); font-size:.8rem; font-weight:700; margin-left:6px; }
+.bar { height:8px; border-radius:999px; background:var(--border);
+       margin-top:6px; overflow:hidden; }
+.bar > span { display:block; height:100%; background:var(--accent); }
+.chips { display:flex; flex-wrap:wrap; gap:4px; }
+.skill-chip { padding:1px 8px; border-radius:999px; font-size:.8rem;
+              border:1px solid var(--border); }
+.skill-chip.unique { background:var(--ok-bg); color:var(--ok); border-color:transparent; }
+.skill-chip.missing { color:var(--muted); }
+.yes { color:var(--ok); font-weight:700; }
+.no { color:var(--muted); }
+pre.doc-text.limited { max-height:380px; overflow:auto; font-size:.85rem; }
+.compare-pick { display:inline-flex; gap:6px; align-items:center; font-weight:500;
+                margin:0 0 0 8px; font-size:.9rem; }
+.mini-a { padding:3px 12px; font-size:.82rem; margin:0; }
