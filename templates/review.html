@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Shortlist review{% endblock %}
+{% block content %}
+  <div class="topbar">
+    <div>
+      <h1>Shortlist review</h1>
+      <p class="sub">Read each resume, then accept or reject it with a short note.</p>
+    </div>
+    <a class="btn secondary" href="{{ back_url }}">&larr; Back to results</a>
+  </div>
+
+  {% if saved %}<div class="toast">Decisions saved.</div>{% endif %}
+
+  <div class="summary">
+    <span class="chip">{{ candidates|length }} shortlisted</span>
+    <span class="chip">{{ counts.accepted }} accepted</span>
+    <span class="chip">{{ counts.rejected }} rejected</span>
+    <span class="chip">{{ counts.pending }} undecided</span>
+  </div>
+
+  {% if candidates %}
+  <form method="post" action="{{ url_for('decide', sid=sid) }}">
+    {% if params.level %}<input type="hidden" name="level" value="{{ params.level }}">{% endif %}
+    {% for s in params.sector|default([]) %}<input type="hidden" name="sector" value="{{ s }}">{% endfor %}
+
+    {% for c in candidates %}
+    <div class="cand">
+      <div class="cand-head">
+        <div><span class="cand-name">{{ c.profile.name or c.file }}</span>
+          <span class="muted small">{{ c.file }}</span></div>
+        <div><span class="badge status-{{ c.decision.status }}">{{ c.decision.status|upper }}</span>
+          <strong>{{ "%.0f"|format(c.score * 100) }}%</strong> match</div>
+      </div>
+      <div class="muted small">
+        {{ c.profile.level|capitalize }}{% if c.profile.experience_years %} · {{ c.profile.experience_years }} yrs{% endif %}{% if c.profile.sectors %} · {{ c.profile.sectors|join(", ") }}{% endif %}
+        · {{ c.matched|length }} skills matched{% if c.missing %} · Missing: {{ c.missing|join(", ") }}{% endif %}
+      </div>
+      <p style="margin:10px 0 0">
+        <a class="btn secondary" href="{{ url_for('reader', sid=sid, stored=c.stored) }}" target="_blank" rel="noopener">Open resume</a>
+      </p>
+      <div class="decision-row">
+        <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="accepted"
+          {% if c.decision.status == 'accepted' %}checked{% endif %}> Accept</label>
+        <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="rejected"
+          {% if c.decision.status == 'rejected' %}checked{% endif %}> Reject</label>
+        <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="pending"
+          {% if c.decision.status == 'pending' %}checked{% endif %}> Undecided</label>
+      </div>
+      <label for="note-{{ loop.index }}">Short note to the applicant
+        <span class="hint">(up to 300 characters)</span></label>
+      <textarea class="note" id="note-{{ loop.index }}" name="note__{{ c.stored }}"
+                maxlength="300">{{ c.decision.note }}</textarea>
+    </div>
+    {% endfor %}
+
+    <button type="submit" class="btn">Save decisions</button>
+  </form>
+  {% else %}
+  <div class="card">
+    <p>No candidates are shortlisted yet. Go back to the results, tick the
+       candidates you want to review, and press <strong>Review shortlisted</strong>.</p>
+  </div>
+  {% endif %}
+{% endblock %}

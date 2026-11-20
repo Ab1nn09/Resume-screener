@@ -5,7 +5,9 @@ import shutil
 import time
 import uuid
 
-from flask import Flask, abort, redirect, render_template, request, url_for
+from flask import (Flask, abort, redirect, render_template, request,
+                   send_from_directory, url_for)
+
 from filters import apply_filters, available_sectors, parse_filters
 from screener import screen_files
 
@@ -17,6 +19,9 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SESSIONS_DIR = os.path.join(BASE_DIR, "sessions")
 SESSION_TTL_HOURS = 24
 SESSION_ID_PATTERN = re.compile(r"[0-9a-f]{32}")
+STORED_PATTERN = re.compile(r"resume_\d{1,3}\.(?:pdf|docx)")
+STATUSES = ("accepted", "rejected", "pending")
+NOTE_MAX = 300
 
 
 def parse_keywords(raw):
@@ -51,9 +56,10 @@ def cleanup_old_sessions():
 
 
 def save_session(sid, data):
-    with open(os.path.join(session_path(sid), "data.json"), "w",
-              encoding="utf-8") as f:
+    folder = session_path(sid)
+    with open(os.path.join(folder, "data.json"), "w", encoding="utf-8") as f:
         json.dump(data, f, ensure_ascii=False, indent=2)
+    os.utime(folder, None)            # activity keeps the session alive
 
 
 def load_session(sid):
@@ -62,6 +68,33 @@ def load_session(sid):
         return None
     with open(path, encoding="utf-8") as f:
         return json.load(f)
+
+
+def load_or_404(sid):
+    data = load_session(sid)
+    if data is None:
+        abort(404)
+    return data
+
+
+def find_item(report, stored, groups=("results", "duplicates", "flagged")):
+    """Find a resume by its stored file name, but only among known items."""
+    for group in groups:
+        for item in report[group]:
+            if item.get("stored") == stored:
+                return item
+    return None
+
+
+def filter_params(source, report):
+    """Validated filter choices, to carry them from page to page."""
+    flt = parse_filters(source, available_sectors(report["results"]))
+    params = {}
+    if flt["active"]:
+        params["level"] = flt["level"]
+        if flt["sectors"]:
+            params["sector"] = flt["sectors"]
+    return params
 
 
 def unique_names(names):
@@ -92,7 +125,7 @@ def not_found(e):
         error="That page or screening session was not found."), 404
 
 
-# ---------- Routes ----------
+# ---------- Upload and results ----------
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "GET":
@@ -139,22 +172,95 @@ def index():
             item["stored"] = stored[item["file"]]
 
     save_session(sid, {"created": time.time(), "job": job,
-                       "raw_keywords": raw_keywords, "report": report})
+                       "raw_keywords": raw_keywords, "report": report,
+                       "shortlist": [], "decisions": {}})
     return redirect(url_for("results", sid=sid))
 
 
 @app.route("/results/<sid>")
 def results(sid):
-    data = load_session(sid)
-    if data is None:
-        abort(404)
+    data = load_or_404(sid)
     report = dict(data["report"])
     sectors = available_sectors(report["results"])
     flt = parse_filters(request.args, sectors)
     report["results"] = apply_filters(report["results"], flt)
     return render_template("index.html", job=data["job"],
                            keywords=data["raw_keywords"], report=report,
-                           sid=sid, flt=flt, sectors_available=sectors)
+                           sid=sid, flt=flt, sectors_available=sectors,
+                           shortlist=data.get("shortlist", []))
+
+
+# ---------- Shortlist and review ----------
+@app.route("/results/<sid>/shortlist", methods=["POST"])
+def shortlist(sid):
+    data = load_or_404(sid)
+    valid = {r["stored"] for r in data["report"]["results"]}
+    data["shortlist"] = [p for p in dict.fromkeys(request.form.getlist("pick"))
+                         if p in valid]          # only ranked resumes
+    save_session(sid, data)
+    params = filter_params(request.form, data["report"])
+    return redirect(url_for("review", sid=sid, **params))
+
+
+@app.route("/review/<sid>")
+def review(sid):
+    data = load_or_404(sid)
+    report = data["report"]
+    picked = set(data.get("shortlist", []))
+    decisions = data.get("decisions", {})
+    candidates = []
+    for r in report["results"]:                  # keep the ranking order
+        if r["stored"] in picked:
+            c = dict(r)
+            c["decision"] = decisions.get(r["stored"],
+                                          {"status": "pending", "note": ""})
+            candidates.append(c)
+    counts = {s: sum(1 for c in candidates if c["decision"]["status"] == s)
+              for s in STATUSES}
+    params = filter_params(request.args, report)
+    return render_template("review.html", sid=sid, candidates=candidates,
+                           counts=counts, params=params,
+                           back_url=url_for("results", sid=sid, **params),
+                           saved=request.args.get("saved") == "1")
+
+
+@app.route("/review/<sid>/decide", methods=["POST"])
+def decide(sid):
+    data = load_or_404(sid)
+    decisions = data.setdefault("decisions", {})
+    for stored in data.get("shortlist", []):
+        status = request.form.get(f"status__{stored}", "pending")
+        if status not in STATUSES:
+            status = "pending"
+        note = request.form.get(f"note__{stored}", "").strip()[:NOTE_MAX]
+        decisions[stored] = {"status": status, "note": note}
+    save_session(sid, data)
+    params = filter_params(request.form, data["report"])
+    return redirect(url_for("review", sid=sid, saved=1, **params))
+
+
+# ---------- Reading resumes ----------
+@app.route("/file/<sid>/<stored>")
+def resume_file(sid, stored):
+    data = load_or_404(sid)
+    item = find_item(data["report"], stored) if STORED_PATTERN.fullmatch(stored) else None
+    if item is None:
+        abort(404)
+    is_pdf = stored.endswith(".pdf")
+    return send_from_directory(os.path.join(session_path(sid), "files"),
+                               stored, as_attachment=not is_pdf,
+                               download_name=item["file"])
+
+
+@app.route("/read/<sid>/<stored>")
+def reader(sid, stored):
+    data = load_or_404(sid)
+    item = find_item(data["report"], stored) if STORED_PATTERN.fullmatch(stored) else None
+    if item is None:
+        abort(404)
+    return render_template("reader.html", sid=sid, item=item,
+                           is_pdf=stored.endswith(".pdf"),
+                           file_url=url_for("resume_file", sid=sid, stored=stored))
 
 
 if __name__ == "__main__":

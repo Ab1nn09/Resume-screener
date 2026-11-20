@@ -1,0 +1,10 @@
+python
+java
+aws
+docker
+kubernetes
+machine learning
+react
+sql
+git
+agile

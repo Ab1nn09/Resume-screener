@@ -1,85 +1,5 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Resume Screener</title>
-<style>
-  :root {
-    --bg:#f5f6f8; --card:#ffffff; --text:#1d2330; --muted:#5d667a;
-    --border:#dfe3ea; --accent:#2f5bea; --ok:#1a7f4b; --ok-bg:#e3f5ea;
-    --warn:#b4540a; --warn-bg:#fdeede; --err:#b42318; --err-bg:#fde8e6;
-    --dup:#5b3fd1; --dup-bg:#ece8fb;
-  }
-  @media (prefers-color-scheme: dark) {
-    :root {
-      --bg:#14171f; --card:#1d222d; --text:#e8ebf2; --muted:#9aa3b5;
-      --border:#2e3545; --accent:#6f8dff; --ok:#5fd394; --ok-bg:#173826;
-      --warn:#f2a65a; --warn-bg:#3a2815; --err:#ff8a80; --err-bg:#3d1c1a;
-      --dup:#b4a3ff; --dup-bg:#2a2447;
-    }
-  }
-  * { box-sizing: border-box; }
-  body { margin:0; background:var(--bg); color:var(--text);
-         font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         line-height:1.5; }
-  .wrap { max-width:900px; margin:0 auto; padding:24px 16px 60px; }
-  h1 { margin:0 0 4px; font-size:1.7rem; }
-  .sub { color:var(--muted); margin:0 0 24px; }
-  .card { background:var(--card); border:1px solid var(--border);
-          border-radius:12px; padding:20px; margin-bottom:20px; }
-  label { display:block; font-weight:600; margin:14px 0 6px; }
-  label:first-child { margin-top:0; }
-  .hint { font-weight:400; color:var(--muted); font-size:.88rem; }
-  textarea, input[type=text], input[type=file] {
-    width:100%; padding:10px; border:1px solid var(--border);
-    border-radius:8px; background:var(--bg); color:var(--text);
-    font:inherit; }
-  textarea { min-height:130px; resize:vertical; }
-  button { margin-top:18px; padding:11px 22px; border:0; border-radius:8px;
-           background:var(--accent); color:#fff; font:inherit;
-           font-weight:600; cursor:pointer; }
-  button:hover { opacity:.9; }
-  .note { font-size:.85rem; color:var(--muted); margin-top:12px; }
-  .error { background:var(--err-bg); color:var(--err); padding:12px 14px;
-           border-radius:8px; margin-bottom:16px; }
-  .scroll { overflow-x:auto; }
-  table { width:100%; border-collapse:collapse; min-width:560px; }
-  th, td { text-align:left; padding:10px 8px;
-           border-bottom:1px solid var(--border); vertical-align:top; }
-  th { font-size:.82rem; color:var(--muted); text-transform:uppercase;
-       letter-spacing:.04em; }
-  .badge { display:inline-block; padding:2px 10px; border-radius:999px;
-           font-size:.8rem; font-weight:700; }
-  .ok { background:var(--ok-bg); color:var(--ok); }
-  .review { background:var(--warn-bg); color:var(--warn); }
-  .dup { background:var(--dup-bg); color:var(--dup); }
-  ul.flags { margin:0; padding-left:18px; font-size:.9rem; }
-  .muted { color:var(--muted); }
-  .small { font-size:.85rem; }
-  .skipped li { margin-bottom:6px; }
-  .summary { display:flex; flex-wrap:wrap; gap:8px; margin:0 0 16px; }
-  .chip { padding:4px 12px; border-radius:999px; font-size:.85rem;
-          font-weight:600; border:1px solid var(--border); }
-  .item { padding:12px 0; border-bottom:1px solid var(--border); }
-  .item:last-child { border-bottom:0; }
-  .item-head { display:flex; flex-wrap:wrap; gap:10px; align-items:center;
-               font-weight:600; margin-bottom:4px; }
-  .nomatch { background:var(--border); color:var(--muted); }
-  .filters { border:1px solid var(--border); border-radius:10px;
-             padding:14px 16px; margin:12px 0 16px; }
-  .filter-title { font-weight:700; margin-bottom:6px; }
-  .filter-row { display:flex; flex-wrap:wrap; gap:8px 16px;
-                align-items:center; margin:6px 0; }
-  label.radio { display:inline-flex; gap:6px; align-items:center;
-                font-weight:500; margin:0; }
-  .filters button { margin-top:8px; padding:8px 18px; }
-  .reset { margin-left:12px; font-size:.9rem; color:var(--accent); }
-  code { background:var(--bg); padding:1px 6px; border-radius:4px; }
-</style>
-</head>
-<body>
-<div class="wrap">
+{% extends "base.html" %}
+{% block content %}
   <h1>Resume Screener</h1>
   <p class="sub">Ranks resumes against a job description and flags the ones
      that try to game automated screening.</p>
@@ -149,11 +69,24 @@
     {% endif %}
 
     {% if report.results %}
+    <form method="post" action="{{ url_for('shortlist', sid=sid) if sid else '#' }}">
+    {% if flt and flt.active %}
+      <input type="hidden" name="level" value="{{ flt.level }}">
+      {% for s in flt.sectors %}<input type="hidden" name="sector" value="{{ s }}">{% endfor %}
+    {% endif %}
     <div class="scroll">
     <table>
-      <tr><th>#</th><th>Resume</th><th>Match</th><th>Skills</th>{% if flt and flt.active %}<th>Filter fit</th>{% endif %}</tr>
+      <tr>
+        {% if sid %}<th class="check"><input type="checkbox" id="pick-all" aria-label="Select all"></th>{% endif %}
+        <th>#</th><th>Resume</th><th>Match</th><th>Skills</th>{% if flt and flt.active %}<th>Filter fit</th>{% endif %}
+      </tr>
       {% for r in report.results %}
       <tr>
+        {% if sid %}
+        <td class="check"><input type="checkbox" name="pick" value="{{ r.stored }}"
+          {% if r.stored in shortlist|default([]) %}checked{% endif %}
+          aria-label="Shortlist {{ r.file }}"></td>
+        {% endif %}
         <td>{{ loop.index }}</td>
         <td>{{ r.file }}
           {% if flt and flt.active %}
@@ -178,6 +111,13 @@
       {% endfor %}
     </table>
     </div>
+    {% if sid %}
+    <div class="pickbar">
+      <button type="submit" class="btn">Review shortlisted (<span id="pick-count">0</span>)</button>
+      <span class="muted small">Duplicate copies and flagged resumes cannot be shortlisted.</span>
+    </div>
+    {% endif %}
+    </form>
     <p class="note">The match % is based on skills only (skill coverage 70%,
        text similarity 30%), calculated only among the ranked resumes, and it
        never changes with filters.
@@ -210,7 +150,8 @@
        match scores are calculated. A person should check each one.</p>
     {% for f in report.flagged %}
     <div class="item">
-      <div class="item-head">{{ f.file }} <span class="badge review">REVIEW</span></div>
+      <div class="item-head">{{ f.file }} <span class="badge review">REVIEW</span>
+        {% if sid and f.stored %}<a class="small" href="{{ url_for('reader', sid=sid, stored=f.stored) }}" target="_blank" rel="noopener">Open resume</a>{% endif %}</div>
       <ul class="flags">{% for flag in f.flags %}<li>{{ flag }}</li>{% endfor %}</ul>
     </div>
     {% endfor %}
@@ -226,20 +167,37 @@
     {% endif %}
   </div>
   {% endif %}
-</div>
+{% endblock %}
+
+{% block scripts %}
 <script>
 (function () {
   var box = document.getElementById("sector-box");
-  if (!box) return;
-  function sync() {
-    var on = document.querySelector('input[name="level"]:checked');
-    box.style.display = (on && on.value === "experienced") ? "flex" : "none";
+  if (box) {
+    var sync = function () {
+      var on = document.querySelector('input[name="level"]:checked');
+      box.style.display = (on && on.value === "experienced") ? "flex" : "none";
+    };
+    document.querySelectorAll('.filters input[name="level"]').forEach(function (r) {
+      r.addEventListener("change", sync);
+    });
+    sync();
   }
-  document.querySelectorAll('input[name="level"]').forEach(function (r) {
-    r.addEventListener("change", sync);
+  var picks = document.querySelectorAll('input[name="pick"]');
+  var all = document.getElementById("pick-all");
+  var count = document.getElementById("pick-count");
+  function update() {
+    var n = 0;
+    picks.forEach(function (p) { if (p.checked) n++; });
+    if (count) count.textContent = n;
+    if (all) all.checked = picks.length > 0 && n === picks.length;
+  }
+  picks.forEach(function (p) { p.addEventListener("change", update); });
+  if (all) all.addEventListener("change", function () {
+    picks.forEach(function (p) { p.checked = all.checked; });
+    update();
   });
-  sync();
+  update();
 })();
 </script>
-</body>
-</html>
+{% endblock %}
