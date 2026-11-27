@@ -4,7 +4,7 @@
   <div class="topbar">
     <div>
       <h1>Shortlist review</h1>
-      <p class="sub">Read each resume, then accept or reject it with a short note.</p>
+      <p class="muted" style="margin:0">Read each resume, then accept or reject it with a short note.</p>
     </div>
     <a class="btn secondary" href="{{ back_url }}">&larr; Back to results</a>
   </div>
@@ -22,8 +22,8 @@
   <form id="compare-form" method="get" action="{{ url_for('compare', sid=sid) }}">
     {% if params.level %}<input type="hidden" name="level" value="{{ params.level }}">{% endif %}
     {% for s in params.sector|default([]) %}<input type="hidden" name="sector" value="{{ s }}">{% endfor %}
-    <p class="muted small">To compare, tick <strong>Compare</strong> on two or three cards.
-      <button type="submit" class="btn secondary" id="compare-btn" disabled>Compare selected (<span id="cmp-count">0</span>)</button></p>
+    <p class="muted small" style="margin:0 0 14px">To compare, tick <strong>Compare</strong> on two or three cards.
+      <button type="submit" class="btn secondary sm" id="compare-btn" disabled><span>Compare selected (<span id="cmp-count">0</span>)</span></button></p>
   </form>
   {% endif %}
 
@@ -44,13 +44,13 @@
         {{ c.profile.level|capitalize }}{% if c.profile.experience_years %} · {{ c.profile.experience_years }} yrs{% endif %}{% if c.profile.sectors %} · {{ c.profile.sectors|join(", ") }}{% endif %}
         · {{ c.matched|length }} skills matched{% if c.missing %} · Missing: {{ c.missing|join(", ") }}{% endif %}
       </div>
-      <p style="margin:10px 0 0">
-        <a class="btn secondary" href="{{ url_for('reader', sid=sid, stored=c.stored) }}" target="_blank" rel="noopener">Open resume</a>
-        <button type="button" class="btn secondary toggle-contact">Show contact details</button>
+      <div class="actions">
+        <a class="btn secondary sm" href="{{ url_for('reader', sid=sid, stored=c.stored) }}" target="_blank" rel="noopener">Open resume</a>
+        <button type="button" class="btn secondary sm toggle-contact">Show contact details</button>
         {% if candidates|length >= 2 %}
         <label class="compare-pick"><input type="checkbox" class="cmp" name="c" value="{{ c.stored }}" form="compare-form"> Compare</label>
         {% endif %}
-      </p>
+      </div>
       <div class="contact" hidden data-name="{{ c.profile.name or '' }}">
         <div class="contact-row"><span class="contact-label">Email</span>
           {% if c.profile.email %}
@@ -78,25 +78,28 @@
         </div>
       </div>
       <div class="decision-row">
-        <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="accepted"
-          {% if c.decision.status == 'accepted' %}checked{% endif %}> Accept</label>
-        <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="rejected"
-          {% if c.decision.status == 'rejected' %}checked{% endif %}> Reject</label>
-        <label class="radio"><input type="radio" name="status__{{ c.stored }}" value="pending"
-          {% if c.decision.status == 'pending' %}checked{% endif %}> Undecided</label>
+        <div class="seg" role="radiogroup" aria-label="Decision">
+          <label><input type="radio" name="status__{{ c.stored }}" value="accepted"
+            {% if c.decision.status == 'accepted' %}checked{% endif %}><span>Accept</span></label>
+          <label><input type="radio" name="status__{{ c.stored }}" value="rejected"
+            {% if c.decision.status == 'rejected' %}checked{% endif %}><span>Reject</span></label>
+          <label><input type="radio" name="status__{{ c.stored }}" value="pending"
+            {% if c.decision.status == 'pending' %}checked{% endif %}><span>Undecided</span></label>
+        </div>
       </div>
       <label for="note-{{ loop.index }}">Short note to the applicant
         <span class="hint">(up to 300 characters)</span></label>
       <textarea class="note" id="note-{{ loop.index }}" name="note__{{ c.stored }}"
                 maxlength="300">{{ c.decision.note }}</textarea>
+      <div class="counter"><span class="cnt">0</span>/300</div>
     </div>
     {% endfor %}
 
-    <button type="submit" class="btn">Save decisions</button>
+    <button type="submit" class="btn" style="margin-top:6px">Save decisions</button>
   </form>
   {% else %}
-  <div class="card">
-    <p>No candidates are shortlisted yet. Go back to the results, tick the
+  <div class="panel">
+    <p style="margin:0">No candidates are shortlisted yet. Go back to the results, tick the
        candidates you want to review, and press <strong>Review shortlisted</strong>.</p>
   </div>
   {% endif %}
@@ -165,6 +168,11 @@
 
   document.querySelectorAll(".cand").forEach(function (card) {
     var panel = card.querySelector(".contact");
+    var note = card.querySelector("textarea.note");
+    var cnt = card.querySelector(".cnt");
+    function count() { cnt.textContent = note.value.length; }
+    note.addEventListener("input", count);
+    count();
 
     card.querySelector(".toggle-contact").addEventListener("click", function () {
       panel.hidden = !panel.hidden;

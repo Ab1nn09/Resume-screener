@@ -1,0 +1,268 @@
+{% extends "base.html" %}
+{% block title %}Results{% endblock %}
+{% block content %}
+  <div class="page-head">
+    <div>
+      <h1>Screening results</h1>
+      <p class="muted" style="margin:0">{{ job|truncate(150) }}</p>
+    </div>
+    <a class="btn secondary" href="{{ url_for('index') }}?from={{ sid }}">Edit job &amp; screen again</a>
+  </div>
+
+  <div class="tiles">
+    <button type="button" class="tile t-ranked" data-tab="ranked"><span class="num">{{ report.results|length }}</span><span class="lbl">Ranked candidates</span></button>
+    <button type="button" class="tile t-dup" data-tab="duplicates"><span class="num">{{ report.duplicates|length }}</span><span class="lbl">Duplicate copies</span></button>
+    <button type="button" class="tile t-flag" data-tab="flagged"><span class="num">{{ report.flagged|length }}</span><span class="lbl">Flagged for review</span></button>
+    <button type="button" class="tile" data-tab="unreadable"><span class="num">{{ report.unreadable|length }}</span><span class="lbl">Could not read</span></button>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button type="button" class="tab" role="tab" data-tab="ranked" aria-selected="true">Ranked<span class="count">{{ report.results|length }}</span></button>
+    <button type="button" class="tab" role="tab" data-tab="duplicates" aria-selected="false">Duplicates<span class="count">{{ report.duplicates|length }}</span></button>
+    <button type="button" class="tab" role="tab" data-tab="flagged" aria-selected="false">Integrity check<span class="count">{{ report.flagged|length }}</span></button>
+    <button type="button" class="tab" role="tab" data-tab="unreadable" aria-selected="false">Unreadable<span class="count">{{ report.unreadable|length }}</span></button>
+  </div>
+
+  <!-- ===== Ranked ===== -->
+  <section data-panel="ranked" role="tabpanel">
+    <div class="keyline">
+      <span class="muted small">Skills checked{% if report.auto_keywords %} (picked from the job description){% endif %}:</span>
+      {% for k in report.keywords %}<code>{{ k }}</code>{% endfor %}
+    </div>
+
+    {% if report.results %}
+    <form class="filterbar" method="get" action="{{ url_for('results', sid=sid) }}">
+      <span class="lbl">Filter</span>
+      <div class="seg" role="radiogroup" aria-label="Candidate type">
+        <label><input type="radio" name="level" value="any" {% if flt.level == 'any' %}checked{% endif %}><span>Any</span></label>
+        <label><input type="radio" name="level" value="fresher" {% if flt.level == 'fresher' %}checked{% endif %}><span>Freshers</span></label>
+        <label><input type="radio" name="level" value="experienced" {% if flt.level == 'experienced' %}checked{% endif %}><span>Experienced</span></label>
+      </div>
+      <div class="sectors" id="sector-box">
+        {% for s in sectors_available %}
+        <label><input type="checkbox" name="sector" value="{{ s }}" {% if s in flt.sectors %}checked{% endif %}> {{ s }}</label>
+        {% else %}
+        <span class="muted small">No sectors detected in this batch.</span>
+        {% endfor %}
+      </div>
+      <div class="spacer">
+        <button type="submit" class="btn sm">Apply</button>
+        <a class="reset" href="{{ url_for('results', sid=sid) }}">Reset</a>
+        <div class="seg small view-toggle" role="group" aria-label="View">
+          <button type="button" data-view="cards" aria-pressed="true">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>Cards</button>
+          <button type="button" data-view="table" aria-pressed="false">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>Table</button>
+        </div>
+      </div>
+    </form>
+
+    <form method="post" action="{{ url_for('shortlist', sid=sid) }}">
+      {% if flt.active %}
+      <input type="hidden" name="level" value="{{ flt.level }}">
+      {% for s in flt.sectors %}<input type="hidden" name="sector" value="{{ s }}">{% endfor %}
+      {% endif %}
+
+      <div id="ranked-view" class="view-cards">
+        <div class="cards-wrap">
+          {% for r in report.results %}
+          {% set pct = (r.score * 100)|round|int %}
+          <div class="cc" data-stored="{{ r.stored }}">
+            <div class="cc-pick"><input type="checkbox" class="pick" name="pick" value="{{ r.stored }}"
+              {% if r.stored in shortlist %}checked{% endif %} aria-label="Shortlist {{ r.file }}"></div>
+            <div class="ring" role="img" aria-label="{{ pct }}% match">
+              <svg viewBox="0 0 36 36" aria-hidden="true"><circle class="ring-track" cx="18" cy="18" r="15.915"/><circle class="ring-fill" cx="18" cy="18" r="15.915" stroke-dasharray="{{ pct }} 100"/></svg>
+              <span>{{ pct }}%</span></div>
+            <div class="cc-main">
+              <div class="cc-title">
+                <span class="rank">#{{ loop.index }}</span>
+                <strong>{{ r.profile.name or r.file }}</strong>
+                {% if r.profile.name %}<span class="muted small">{{ r.file }}</span>{% endif %}
+                {% if flt.active %}
+                  {% if r.fit == 'matches' %}<span class="badge ok">MATCHES</span>
+                  {% elif r.fit == 'unclear' %}<span class="badge dup">UNCLEAR</span>
+                  {% else %}<span class="badge nomatch">NO MATCH</span>{% endif %}
+                {% endif %}
+              </div>
+              {% if flt.active %}
+              <div class="cc-meta">{{ r.profile.level|capitalize }}{% if r.profile.experience_years %} &middot; {{ r.profile.experience_years }} yrs{% endif %}{% if r.profile.sectors %} &middot; {{ r.profile.sectors|join(", ") }}{% endif %}</div>
+              {% endif %}
+              <div class="chips">
+                {% for k in r.matched %}<span class="skill-chip has">&#10003; {{ k }}</span>{% endfor %}
+                {% for k in r.missing %}<span class="skill-chip missing">{{ k }}</span>{% endfor %}
+              </div>
+            </div>
+          </div>
+          {% endfor %}
+        </div>
+
+        <div class="tbl-wrap">
+          <table>
+            <tr>
+              <th class="check"></th><th>#</th><th>Resume</th><th>Match</th><th>Skills</th>{% if flt.active %}<th>Filter fit</th>{% endif %}
+            </tr>
+            {% for r in report.results %}
+            {% set pct = (r.score * 100)|round|int %}
+            <tr>
+              <td class="check"><input type="checkbox" class="pick" name="pick" value="{{ r.stored }}"
+                {% if r.stored in shortlist %}checked{% endif %} aria-label="Shortlist {{ r.file }}"></td>
+              <td>{{ loop.index }}</td>
+              <td><strong>{{ r.profile.name or r.file }}</strong>
+                {% if r.profile.name %}<div class="muted small">{{ r.file }}</div>{% endif %}
+                {% if flt.active %}<div class="muted small">{{ r.profile.level|capitalize }}{% if r.profile.experience_years %} &middot; {{ r.profile.experience_years }} yrs{% endif %}{% if r.profile.sectors %} &middot; {{ r.profile.sectors|join(", ") }}{% endif %}</div>{% endif %}
+              </td>
+              <td><strong>{{ pct }}%</strong><progress class="meter" value="{{ pct }}" max="100"></progress></td>
+              <td><span class="muted small">{{ r.matched|length }}/{{ report.keywords|length }} skills</span>
+                {% if r.missing %}<div class="muted small">Missing: {{ r.missing|join(", ") }}</div>{% endif %}</td>
+              {% if flt.active %}
+              <td>
+                {% if r.fit == 'matches' %}<span class="badge ok">MATCHES</span>
+                {% elif r.fit == 'unclear' %}<span class="badge dup">UNCLEAR</span>
+                {% else %}<span class="badge nomatch">NO MATCH</span>{% endif %}
+              </td>
+              {% endif %}
+            </tr>
+            {% endfor %}
+          </table>
+        </div>
+      </div>
+
+      <div class="pickbar">
+        <label class="selall"><input type="checkbox" class="pick-all"> Select all</label>
+        <span class="muted small">Duplicate copies and flagged resumes can't be shortlisted.</span>
+        <button type="submit" class="btn"><span>Review shortlisted (<span class="pick-count">0</span>)</span></button>
+      </div>
+    </form>
+
+    <p class="note">The match % is based on skills only (skill coverage 70%, text similarity 30%),
+      calculated only among the ranked resumes, and it never changes with filters.
+      {% if flt.active %}Filters only change the order: candidates who match come first, then those
+      where it could not be determined, then the rest.{% if flt.level == 'experienced' %} Experienced
+      candidates are ordered by whole years of experience, then by match %.{% endif %}{% endif %}
+      Duplicate copies and flagged resumes are left out, so they cannot change anyone's score.</p>
+    {% else %}
+    <div class="empty"><strong>No resumes to rank</strong>
+      Every resume was flagged, a duplicate, or unreadable. Check the other tabs.</div>
+    {% endif %}
+  </section>
+
+  <!-- ===== Duplicates ===== -->
+  <section data-panel="duplicates" role="tabpanel">
+    {% if report.duplicates %}
+    <p class="muted small">One copy of each resume stays in the ranking. The other copies are listed here and are not used for match scores.</p>
+    {% for d in report.duplicates %}
+    <div class="item">
+      <div class="item-head">{{ d.file }} <span class="badge dup">DUPLICATE</span></div>
+      <div class="muted small">Copy of <strong>{{ d.duplicate_of }}</strong>
+        ({{ (d.similarity * 100)|round|int }}% similar, {{ d.reason }})</div>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty"><strong>No duplicates found</strong>Every resume in this batch is different.</div>
+    {% endif %}
+  </section>
+
+  <!-- ===== Integrity check (flagged) ===== -->
+  <section data-panel="flagged" role="tabpanel">
+    {% if report.flagged %}
+    <div class="callout">These resumes show signs of hidden text or keyword stuffing. They are not ranked and
+      are not used when match scores are calculated. A person should check each one.</div>
+    {% for f in report.flagged %}
+    <div class="item">
+      <div class="item-head">{{ f.file }} <span class="badge review">REVIEW</span>
+        {% if f.stored %}<a class="small" href="{{ url_for('reader', sid=sid, stored=f.stored) }}" target="_blank" rel="noopener">Open resume</a>{% endif %}</div>
+      <ul class="flags">{% for flag in f.flags %}<li>{{ flag }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+    {% else %}
+    <div class="empty"><strong>Nothing suspicious</strong>No hidden text or keyword stuffing was found.</div>
+    {% endif %}
+  </section>
+
+  <!-- ===== Unreadable ===== -->
+  <section data-panel="unreadable" role="tabpanel">
+    {% if report.unreadable %}
+    {% for u in report.unreadable %}
+    <div class="item"><div class="item-head">{{ u.file }}</div><div class="muted small">{{ u.error }}</div></div>
+    {% endfor %}
+    {% else %}
+    <div class="empty"><strong>All files were readable</strong>Nothing was skipped.</div>
+    {% endif %}
+  </section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+(function () {
+  /* tabs */
+  var names = ["ranked", "duplicates", "flagged", "unreadable"];
+  var tabs = document.querySelectorAll(".tab");
+  var panels = document.querySelectorAll("[data-panel]");
+  function activate(name) {
+    tabs.forEach(function (t) { t.setAttribute("aria-selected", t.dataset.tab === name ? "true" : "false"); });
+    panels.forEach(function (p) { p.hidden = p.dataset.panel !== name; });
+    if (history.replaceState) history.replaceState(null, "", "#" + name);
+  }
+  tabs.forEach(function (t) { t.addEventListener("click", function () { activate(t.dataset.tab); }); });
+  document.querySelectorAll(".tile").forEach(function (t) {
+    t.addEventListener("click", function () {
+      activate(t.dataset.tab);
+      document.querySelector(".tabs").scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+  });
+  var start = (location.hash || "").replace("#", "");
+  activate(names.indexOf(start) >= 0 ? start : "ranked");
+
+  /* sector choices only matter for experienced candidates */
+  var sectorBox = document.getElementById("sector-box");
+  var levels = document.querySelectorAll('.filterbar input[name="level"]');
+  function syncSectors() {
+    var on = document.querySelector('.filterbar input[name="level"]:checked');
+    if (sectorBox) sectorBox.hidden = !(on && on.value === "experienced");
+  }
+  levels.forEach(function (r) { r.addEventListener("change", syncSectors); });
+  syncSectors();
+
+  /* cards or table */
+  var view = document.getElementById("ranked-view");
+  var vbtns = document.querySelectorAll(".view-toggle button");
+  function setView(v) {
+    if (!view) return;
+    view.classList.toggle("view-table", v === "table");
+    view.classList.toggle("view-cards", v !== "table");
+    vbtns.forEach(function (b) { b.setAttribute("aria-pressed", b.dataset.view === v ? "true" : "false"); });
+    try { localStorage.setItem("view", v); } catch (e) {}
+  }
+  vbtns.forEach(function (b) { b.addEventListener("click", function () { setView(b.dataset.view); }); });
+  var saved = null;
+  try { saved = localStorage.getItem("view"); } catch (e) {}
+  setView(saved === "table" ? "table" : "cards");
+
+  /* shortlist ticks stay in step between the two views */
+  var picks = document.querySelectorAll("input.pick");
+  var allBox = document.querySelector(".pick-all");
+  var counts = document.querySelectorAll(".pick-count");
+  function refresh() {
+    var chosen = {}, total = {};
+    picks.forEach(function (p) { total[p.value] = true; if (p.checked) chosen[p.value] = true; });
+    var n = Object.keys(chosen).length, t = Object.keys(total).length;
+    counts.forEach(function (c) { c.textContent = n; });
+    if (allBox) allBox.checked = t > 0 && n === t;
+    document.querySelectorAll(".cc").forEach(function (c) {
+      c.classList.toggle("picked", !!chosen[c.dataset.stored]);
+    });
+  }
+  picks.forEach(function (p) {
+    p.addEventListener("change", function () {
+      picks.forEach(function (q) { if (q.value === p.value) q.checked = p.checked; });
+      refresh();
+    });
+  });
+  if (allBox) allBox.addEventListener("change", function () {
+    picks.forEach(function (p) { p.checked = allBox.checked; });
+    refresh();
+  });
+  refresh();
+})();
+</script>
+{% endblock %}

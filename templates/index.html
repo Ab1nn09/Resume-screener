@@ -1,203 +1,93 @@
 {% extends "base.html" %}
+{% block title %}New screening{% endblock %}
 {% block content %}
-  <h1>Resume Screener</h1>
-  <p class="sub">Ranks resumes against a job description and flags the ones
-     that try to game automated screening.</p>
+  <section class="hero">
+    <h1>Find the right people, <span>faster</span>.</h1>
+    <p class="muted">Upload resumes, add a job description, and ShortlistIQ ranks the candidates,
+       spots duplicates and checks each resume for hidden tricks.</p>
+  </section>
 
-  {% if error %}<div class="error">{{ error }}</div>{% endif %}
+  {% if error %}<div class="error" role="alert">{{ error }}</div>{% endif %}
 
-  <form class="card" method="post" enctype="multipart/form-data">
-    <label for="job">Job description</label>
-    <textarea id="job" name="job" required>{{ job }}</textarea>
+  <form class="panel" id="screen-form" method="post" enctype="multipart/form-data">
+    <div class="step"><span class="n">1</span> Job description</div>
+    <textarea id="job" name="job" required placeholder="Paste the job description here...">{{ job }}</textarea>
 
-    <label for="keywords">Keywords
-      <span class="hint">(optional, comma-separated)</span></label>
-    <input type="text" id="keywords" name="keywords"
-           placeholder="python, aws, docker, kubernetes"
-           value="{{ keywords }}">
-    <div class="hint">Leave empty and the tool picks keywords from the job description.</div>
+    <div class="step"><span class="n">2</span> Keywords <span class="hint">(optional, comma-separated)</span></div>
+    <input type="text" id="keywords" name="keywords" value="{{ keywords }}"
+           placeholder="python, aws, docker, kubernetes">
+    <div class="hint" style="margin-top:6px">Leave empty and ShortlistIQ picks the skills mentioned in the job description.</div>
 
-    <label for="resumes">Resumes
-      <span class="hint">(PDF or DOCX, up to 50 files)</span></label>
-    <input type="file" id="resumes" name="resumes" multiple
-           accept=".pdf,.docx">
+    <div class="step"><span class="n">3</span> Resumes <span class="hint">(PDF or DOCX, up to 50 files)</span></div>
+    <label class="dropzone" id="dropzone" for="resumes">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3"/></svg>
+      <strong>Drop resumes here, or click to browse</strong>
+      <span class="muted small">PDF or DOCX files</span>
+    </label>
+    <input type="file" id="resumes" name="resumes" class="sr-only" multiple accept=".pdf,.docx">
+    <ul class="filelist" id="file-list"></ul>
 
-    <button type="submit">Screen resumes</button>
-    <div class="note">Demo only: upload sample or fake resumes. Files are
-      processed in a temporary folder and kept for 24 hours so you can reopen the results, then deleted automatically.</div>
+    <div class="submit-row">
+      <button type="submit" class="btn" id="submit-btn">Screen resumes</button>
+      <span class="note" style="margin:0">Demo only: please use sample or fake resumes. Files are kept in a temporary
+        folder for 24 hours so you can reopen the results, then deleted automatically.</span>
+    </div>
   </form>
 
-  {% if report %}
-  <div class="card">
-    <h2 style="margin-top:0">Results</h2>
-    <div class="summary">
-      <span class="chip">{{ report.results|length }} ranked</span>
-      <span class="chip">{{ report.duplicates|length }} duplicate{{ '' if report.duplicates|length == 1 else 's' }}</span>
-      <span class="chip">{{ report.flagged|length }} flagged</span>
-      <span class="chip">{{ report.unreadable|length }} unreadable</span>
-    </div>
-    <p class="muted">Keywords used
-      {% if report.auto_keywords %}(picked automatically){% endif %}:
-      {% for k in report.keywords %}<code>{{ k }}</code> {% endfor %}</p>
-
-    <h3>Ranked candidates</h3>
-    {% if sid and report.results %}
-    <form class="filters" method="get" action="{{ url_for('results', sid=sid) }}">
-      <div class="filter-title">Filters
-        <span class="hint">(they change the order, never the match %)</span></div>
-      <div class="filter-row">
-        <span class="muted small">Candidates:</span>
-        <label class="radio"><input type="radio" name="level" value="any"
-          {% if not flt or flt.level == 'any' %}checked{% endif %}> Any</label>
-        <label class="radio"><input type="radio" name="level" value="fresher"
-          {% if flt and flt.level == 'fresher' %}checked{% endif %}> Freshers</label>
-        <label class="radio"><input type="radio" name="level" value="experienced"
-          {% if flt and flt.level == 'experienced' %}checked{% endif %}> Experienced</label>
-      </div>
-      <div class="filter-row" id="sector-box">
-        <span class="muted small">Sector:</span>
-        {% for s in sectors_available|default([]) %}
-        <label class="radio"><input type="checkbox" name="sector" value="{{ s }}"
-          {% if flt and s in flt.sectors %}checked{% endif %}> {{ s }}</label>
-        {% else %}
-        <span class="muted small">No sectors were detected in this batch.</span>
-        {% endfor %}
-      </div>
-      <button type="submit">Apply</button>
-      <a class="reset" href="{{ url_for('results', sid=sid) }}">Reset</a>
-    </form>
-    {% endif %}
-
-    {% if report.results %}
-    <form method="post" action="{{ url_for('shortlist', sid=sid) if sid else '#' }}">
-    {% if flt and flt.active %}
-      <input type="hidden" name="level" value="{{ flt.level }}">
-      {% for s in flt.sectors %}<input type="hidden" name="sector" value="{{ s }}">{% endfor %}
-    {% endif %}
-    <div class="scroll">
-    <table>
-      <tr>
-        {% if sid %}<th class="check"><input type="checkbox" id="pick-all" aria-label="Select all"></th>{% endif %}
-        <th>#</th><th>Resume</th><th>Match</th><th>Skills</th>{% if flt and flt.active %}<th>Filter fit</th>{% endif %}
-      </tr>
-      {% for r in report.results %}
-      <tr>
-        {% if sid %}
-        <td class="check"><input type="checkbox" name="pick" value="{{ r.stored }}"
-          {% if r.stored in shortlist|default([]) %}checked{% endif %}
-          aria-label="Shortlist {{ r.file }}"></td>
-        {% endif %}
-        <td>{{ loop.index }}</td>
-        <td>{{ r.file }}
-          {% if flt and flt.active %}
-          <div class="muted small">{{ r.profile.level|capitalize }}{% if r.profile.experience_years %} · {{ r.profile.experience_years }} yrs{% endif %}{% if r.profile.sectors %} · {{ r.profile.sectors|join(", ") }}{% endif %}</div>
-          {% endif %}
-        </td>
-        <td>{{ "%.0f"|format(r.score * 100) }}%</td>
-        <td>
-          <span class="muted small">{{ r.matched|length }}/{{ report.keywords|length }} skills</span>
-          {% if r.missing %}
-            <div class="muted small">Missing: {{ r.missing|join(", ") }}</div>
-          {% endif %}
-        </td>
-        {% if flt and flt.active %}
-        <td>
-          {% if r.fit == 'matches' %}<span class="badge ok">MATCHES</span>
-          {% elif r.fit == 'unclear' %}<span class="badge dup">UNCLEAR</span>
-          {% else %}<span class="badge nomatch">NO MATCH</span>{% endif %}
-        </td>
-        {% endif %}
-      </tr>
-      {% endfor %}
-    </table>
-    </div>
-    {% if sid %}
-    <div class="pickbar">
-      <button type="submit" class="btn">Review shortlisted (<span id="pick-count">0</span>)</button>
-      <span class="muted small">Duplicate copies and flagged resumes cannot be shortlisted.</span>
-    </div>
-    {% endif %}
-    </form>
-    <p class="note">The match % is based on skills only (skill coverage 70%,
-       text similarity 30%), calculated only among the ranked resumes, and it
-       never changes with filters.
-       {% if flt and flt.active %}Filters only change the order: candidates who
-       match come first, then those where it could not be determined, then the
-       rest.{% if flt.level == 'experienced' %} Experienced candidates are ordered
-       by whole years of experience, then by match %.{% endif %}{% endif %}
-       Duplicate copies and flagged resumes are left out, so they cannot change
-       anyone's score.</p>
-    {% else %}
-    <p class="muted">No resumes to rank.</p>
-    {% endif %}
-
-    {% if report.duplicates %}
-    <h3>Duplicate copies <span class="badge dup">{{ report.duplicates|length }}</span></h3>
-    <p class="muted small">One copy of each resume stays in the ranking above.
-       The other copies are listed here and are not used for match scores.</p>
-    {% for d in report.duplicates %}
-    <div class="item">
-      <div class="item-head">{{ d.file }} <span class="badge dup">DUPLICATE</span></div>
-      <div class="muted small">Copy of <strong>{{ d.duplicate_of }}</strong>
-        ({{ "%.0f"|format(d.similarity * 100) }}% similar, {{ d.reason }})</div>
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if report.flagged %}
-    <h3>Flagged for review <span class="badge review">{{ report.flagged|length }}</span></h3>
-    <p class="muted small">These resumes are not ranked and are not used when
-       match scores are calculated. A person should check each one.</p>
-    {% for f in report.flagged %}
-    <div class="item">
-      <div class="item-head">{{ f.file }} <span class="badge review">REVIEW</span>
-        {% if sid and f.stored %}<a class="small" href="{{ url_for('reader', sid=sid, stored=f.stored) }}" target="_blank" rel="noopener">Open resume</a>{% endif %}</div>
-      <ul class="flags">{% for flag in f.flags %}<li>{{ flag }}</li>{% endfor %}</ul>
-    </div>
-    {% endfor %}
-    {% endif %}
-
-    {% if report.unreadable %}
-    <h3>Could not process</h3>
-    <ul class="skipped">
-      {% for u in report.unreadable %}
-      <li><strong>{{ u.file }}</strong>: {{ u.error }}</li>
-      {% endfor %}
-    </ul>
-    {% endif %}
+  <div class="overlay" id="loading" hidden>
+    <div class="box"><div class="spinner"></div>
+      <strong id="loading-text">Reading resumes...</strong>
+      <div class="muted small">This can take a few seconds.</div></div>
   </div>
-  {% endif %}
 {% endblock %}
 
 {% block scripts %}
 <script>
 (function () {
-  var box = document.getElementById("sector-box");
-  if (box) {
-    var sync = function () {
-      var on = document.querySelector('input[name="level"]:checked');
-      box.style.display = (on && on.value === "experienced") ? "flex" : "none";
-    };
-    document.querySelectorAll('.filters input[name="level"]').forEach(function (r) {
-      r.addEventListener("change", sync);
+  var input = document.getElementById("resumes");
+  var zone = document.getElementById("dropzone");
+  var list = document.getElementById("file-list");
+  var form = document.getElementById("screen-form");
+  var files = [];
+
+  function sync() {
+    var dt = new DataTransfer();
+    files.forEach(function (f) { dt.items.add(f); });
+    input.files = dt.files;
+    list.innerHTML = "";
+    files.forEach(function (f, i) {
+      var li = document.createElement("li");
+      li.appendChild(document.createTextNode(f.name));
+      var x = document.createElement("button");
+      x.type = "button"; x.textContent = "\u00d7"; x.setAttribute("aria-label", "Remove " + f.name);
+      x.addEventListener("click", function () { files.splice(i, 1); sync(); });
+      li.appendChild(x);
+      list.appendChild(li);
+    });
+  }
+  function add(newFiles) {
+    Array.prototype.forEach.call(newFiles, function (f) {
+      var dup = files.some(function (g) { return g.name === f.name && g.size === f.size; });
+      if (!dup) files.push(f);
     });
     sync();
   }
-  var picks = document.querySelectorAll('input[name="pick"]');
-  var all = document.getElementById("pick-all");
-  var count = document.getElementById("pick-count");
-  function update() {
-    var n = 0;
-    picks.forEach(function (p) { if (p.checked) n++; });
-    if (count) count.textContent = n;
-    if (all) all.checked = picks.length > 0 && n === picks.length;
-  }
-  picks.forEach(function (p) { p.addEventListener("change", update); });
-  if (all) all.addEventListener("change", function () {
-    picks.forEach(function (p) { p.checked = all.checked; });
-    update();
+  input.addEventListener("change", function () { add(input.files); });
+  ["dragenter", "dragover"].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.add("dragover"); });
   });
-  update();
+  ["dragleave", "drop"].forEach(function (ev) {
+    zone.addEventListener(ev, function (e) { e.preventDefault(); zone.classList.remove("dragover"); });
+  });
+  zone.addEventListener("drop", function (e) { add(e.dataTransfer.files); });
+
+  form.addEventListener("submit", function () {
+    if (!form.checkValidity()) return;
+    document.getElementById("loading-text").textContent =
+      files.length ? "Reading " + files.length + " resume" + (files.length === 1 ? "" : "s") + "..." : "Working...";
+    document.getElementById("loading").hidden = false;
+    document.getElementById("submit-btn").disabled = true;
+  });
 })();
 </script>
 {% endblock %}

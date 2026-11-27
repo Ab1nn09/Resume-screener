@@ -4,13 +4,13 @@
   <div class="topbar">
     <div>
       <h1>Compare candidates</h1>
-      <p class="sub">Side by side, so the differences are easy to see.</p>
+      <p class="muted" style="margin:0">Side by side, so the differences are easy to see.</p>
     </div>
     <a class="btn secondary" href="{{ back_url }}">&larr; Back to review</a>
   </div>
 
   {% if cols|length < 2 %}
-  <div class="card">
+  <div class="panel">
     <p>Pick two or three candidates on the review page (tick <strong>Compare</strong>
        on their cards), then press <strong>Compare selected</strong>.</p>
   </div>
@@ -28,7 +28,7 @@
       {% for c in cols %}
       <td class="{{ 'best' if c.best_score }}">
         <strong>{{ "%.0f"|format(c.score * 100) }}%</strong>{% if c.best_score %}<span class="best-tag">&#9733; highest</span>{% endif %}
-        <div class="bar"><span style="width: {{ (c.score * 100)|round|int }}%"></span></div>
+        <progress class="meter" value="{{ (c.score * 100)|round|int }}" max="100"></progress>
       </td>
       {% endfor %}
     </tr>

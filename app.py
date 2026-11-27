@@ -129,7 +129,13 @@ def not_found(e):
 @app.route("/", methods=["GET", "POST"])
 def index():
     if request.method == "GET":
-        return render_template("index.html", job="", keywords="")
+        job, kw = "", ""
+        previous = request.args.get("from", "")      # "Edit job & screen again"
+        if SESSION_ID_PATTERN.fullmatch(previous):
+            old = load_session(previous)
+            if old:
+                job, kw = old["job"], old["raw_keywords"]
+        return render_template("index.html", job=job, keywords=kw)
 
     job = request.form.get("job", "").strip()
     raw_keywords = request.form.get("keywords", "")
@@ -184,7 +190,7 @@ def results(sid):
     sectors = available_sectors(report["results"])
     flt = parse_filters(request.args, sectors)
     report["results"] = apply_filters(report["results"], flt)
-    return render_template("index.html", job=data["job"],
+    return render_template("results.html", job=data["job"],
                            keywords=data["raw_keywords"], report=report,
                            sid=sid, flt=flt, sectors_available=sectors,
                            shortlist=data.get("shortlist", []))

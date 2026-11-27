@@ -4,7 +4,7 @@
   <div class="topbar">
     <div>
       <h1>{{ item.file }}</h1>
-      <p class="sub">{% if is_pdf %}Original PDF{% else %}Word files cannot be previewed in the browser, so the extracted text is shown. Download the original to see the formatting.{% endif %}</p>
+      <p class="muted" style="margin:0">{% if is_pdf %}Original PDF{% else %}Word files cannot be previewed in the browser, so the extracted text is shown. Download the original to see the formatting.{% endif %}</p>
     </div>
     <a class="btn secondary" href="{{ file_url }}"{% if is_pdf %} target="_blank" rel="noopener"{% endif %}>{% if is_pdf %}Open in new tab{% else %}Download original{% endif %}</a>
   </div>
