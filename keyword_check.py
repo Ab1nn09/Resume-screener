@@ -5,6 +5,7 @@ from extractor import extract_text
 REPEAT_LIMIT = 5      # one keyword this many times = suspicious
 DUMP_LIMIT = 8        # this many keywords in a single line = keyword dump
 DENSITY_LIMIT = 0.15  # keywords making up this share of all words
+MIN_WORDS_FOR_DENSITY = 40   # too short a resume says nothing about density
 
 
 def load_keywords(path):
@@ -35,7 +36,7 @@ def analyze(pdf_path, keywords):
             flags.append(f"keyword dump line: {line[:60]}")
 
     density = sum(counts.values()) / total_words
-    if density >= DENSITY_LIMIT:
+    if total_words >= MIN_WORDS_FOR_DENSITY and density >= DENSITY_LIMIT:
         flags.append(f"keyword density {density:.0%} of all words")
 
     return flags, density

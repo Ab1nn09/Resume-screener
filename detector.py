@@ -4,7 +4,7 @@ import sys
 import pdfplumber
 from docx import Document
 
-WHITE_THRESHOLD = 0.95   # colors at or above this count as "white"
+WHITE_THRESHOLD = 0.88   # colours at or above this count as white (near-white too)
 MIN_FONT_SIZE = 3        # text smaller than this is unreadable
 
 
@@ -26,9 +26,48 @@ def is_white(color):
     return False
 
 
-def get_reason(char, page):
+def luminance(color):
+    """Brightness of a PDF colour from 0 (black) to 1 (white), or None."""
+    if color is None:
+        return None
+    if isinstance(color, (int, float)):
+        color = (color,)
+    try:
+        v = [float(x) for x in color]
+    except (TypeError, ValueError):
+        return None
+    if len(v) == 1:
+        return v[0]
+    if len(v) == 3:
+        return 0.299 * v[0] + 0.587 * v[1] + 0.114 * v[2]
+    if len(v) == 4:
+        c, m, y, k = v
+        return (0.299 * (1 - c) + 0.587 * (1 - m) + 0.114 * (1 - y)) * (1 - k)
+    return None
+
+
+def dark_rectangles(page):
+    """Filled dark boxes on the page, such as a coloured header banner."""
+    boxes = []
+    for rect in page.rects:
+        lum = luminance(rect.get("non_stroking_color"))
+        if rect.get("fill") and lum is not None and lum < 0.5:
+            boxes.append((rect["x0"], rect["x1"], rect["top"], rect["bottom"]))
+    return boxes
+
+
+def on_dark_background(char, boxes):
+    cx = (char["x0"] + char["x1"]) / 2
+    cy = (char["top"] + char["bottom"]) / 2
+    return any(x0 <= cx <= x1 and top <= cy <= bottom
+               for x0, x1, top, bottom in boxes)
+
+
+def get_reason(char, page, boxes=()):
     """Return why a character is hidden, or None if it looks normal."""
     if is_white(char.get("non_stroking_color")):
+        if on_dark_background(char, boxes):
+            return None               # light text on a dark banner is visible
         return "white text"
     if char.get("size", 12) < MIN_FONT_SIZE:
         return "tiny font"
@@ -43,8 +82,9 @@ def find_hidden_text_pdf(pdf_path):
     with pdfplumber.open(pdf_path) as pdf:
         for page_num, page in enumerate(pdf.pages, start=1):
             current_reason, current_text = None, ""
+            boxes = dark_rectangles(page)
             for char in page.chars:
-                reason = get_reason(char, page)
+                reason = get_reason(char, page, boxes)
                 if reason == current_reason and reason is not None:
                     current_text += char["text"]
                 else:
